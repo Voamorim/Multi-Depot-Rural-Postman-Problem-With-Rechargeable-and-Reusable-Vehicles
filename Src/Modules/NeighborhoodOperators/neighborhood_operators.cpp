@@ -93,6 +93,7 @@ void depotSwap(
 void tripMerge(
     vector<Node> &trip, 
     vector<int>& depots_idx,
+    vector<int>& req_edges_idx,
     mt19937& gen
 ){
     if(depots_idx.size() <= 2) return;
@@ -102,6 +103,14 @@ void tripMerge(
 
     depots_idx.erase(depots_idx.begin() + rand_depot_idx);
     trip.erase(trip.begin() + pos);
+
+    // Atualiza os indices dos nos posteriores a posicao deletada
+    for (int &i : depots_idx){
+        if(i > pos) i -= 1;
+    }
+    for (int &i : req_edges_idx){
+        if(i > pos) i -= 1;
+    }
 }
 
 // Troca o depósito final da rota pelo depósito mais próximo do penúltimo

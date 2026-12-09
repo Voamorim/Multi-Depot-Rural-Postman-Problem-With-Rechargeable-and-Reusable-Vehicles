@@ -6,6 +6,7 @@
 #include "timer.hpp"
 #include "build_csv.hpp"
 #include "vns.hpp"
+#include "alns.hpp"
 
 #include <vector>
 #include <set>
@@ -54,7 +55,7 @@ int main(int argc, char** argv){
 
     auto [fo, routes] = MT(graph, instance);
 
-    cout << "FO: " << fo.makespan << endl;
+    cout << "MT FO: " << fo.makespan << endl;
     cout << "Feasible? " << fo.feasible << endl;
 
     // Converte para uma representacao mais facil de varrer a vizinhanca
@@ -69,6 +70,14 @@ int main(int argc, char** argv){
     cout << endl;
     cout << "VNS FO " << final_fo.makespan << endl;
     cout << "FEASIBLE " << final_fo.feasible << endl;
+
+    FO alns_fo;
+    auto alns_sol = alns(solution2d, alns_fo, graph, instance, gen);
+    alns_fo = evaluateSolution2D(alns_sol, graph, instance);
+
+    cout << endl;
+    cout << "ALNS FO " << alns_fo.makespan << endl;
+    cout << "FEASIBLE " << alns_fo.feasible << endl;
 
     return 0;
 }

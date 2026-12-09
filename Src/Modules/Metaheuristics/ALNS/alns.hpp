@@ -1,0 +1,77 @@
+#ifndef ALNS_HPP
+#define ALNS_HPP
+
+#include <cmath>
+
+#include "md_rpp_rrv.hpp"
+#include "instance.hpp"
+#include "neighborhood_operators.hpp"
+#include "evaluate.hpp"
+
+struct AdaptiveRoulette {
+    vector<double> weights;
+    vector<double> scores;
+    vector<int> uses;
+
+    explicit AdaptiveRoulette(int num_operators, double initial_weight = 1.0);
+
+    int select(mt19937& gen) const;
+    void recordUse(int op_idx, double reward);
+    void updateWeights(double reaction_factor, double min_weight = 0.05);
+};
+
+Solution2D alns(Solution2D solution_2d, FO& sol_fo, Graph& graph, const Instance& instance, mt19937& gen);
+
+// Remove q arestas obrigatórias relacionadas entre si (Shaw Removal) da Solution2D
+// e retorna o vetor com os nós (REQ_EDGE) removidos
+vector<Node> shawRemoval(
+    Solution2D& solution,
+    Graph& graph,
+    const Instance& instance,
+    mt19937& gen,
+    int q,
+    double p = 6.0
+);
+
+// Remove iterativamente q arestas obrigatórias de maior custo marginal (Worst Removal)
+// da Solution2D e retorna o vetor com os nós (REQ_EDGE) removidos
+vector<Node> worstRemoval(
+    Solution2D& solution,
+    Graph& graph,
+    const Instance& instance,
+    mt19937& gen,
+    int q,
+    double p = 3.0
+);
+
+// Remove q arestas obrigatórias escolhidas uniformemente ao acaso (Random Removal)
+// da Solution2D e retorna o vetor com os nós (REQ_EDGE) removidos
+vector<Node> randomRemoval(
+    Solution2D& solution,
+    mt19937& gen,
+    int q
+);
+// Reinsere gulosamente as arestas obrigatórias removidas na Solution2D parcial,
+// minimizando penalidades de bateria, o makespan e o incremento de tempo (incluindo recargas)
+Solution2D greedyInsertion(
+    Solution2D solution,
+    const vector<Node>& removed,
+    Graph& graph,
+    const Instance& instance
+);
+
+// Reinsere as arestas obrigatórias removidas usando a heurística Regret-k (padrão Regret-2),
+// priorizando arestas que mais sofreriam aumento de custo caso percam sua melhor opção de rota
+Solution2D regretInsertion(
+    Solution2D solution,
+    const vector<Node>& removed,
+    Graph& graph,
+    const Instance& instance,
+    int k_regret = 2
+);
+
+//[TODO]: simulated Annealing para validar se vamos aceitar ou não a solução
+
+
+#endif
+

@@ -32,6 +32,7 @@ void depotSwap(
 void tripMerge(
     vector<Node> &trip, 
     vector<int>& depots_idx,
+    vector<int>& req_edges_idx,
     mt19937& gen
 );
 

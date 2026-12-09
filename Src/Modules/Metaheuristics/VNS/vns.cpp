@@ -154,6 +154,7 @@ void applyIntraRouteNeighborhoodOperator(
             tripMerge(
                 route,
                 sol.depots_idx[vehicle],
+                sol.req_edges_idx[vehicle],
                 gen
             );
             break;
