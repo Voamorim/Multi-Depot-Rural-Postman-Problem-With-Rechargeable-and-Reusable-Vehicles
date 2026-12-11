@@ -1,17 +1,12 @@
 #include "alns.hpp"
 
-const double INITIAL_TEMP = 500.0;
-const double MIN_TEMP = 0.05;
-const int ITERATIONS = 50;
-const double ALPHA = 0.90;
-
-const double REACTION_FACTOR = 0.10;
 const double MIN_ROULETTE_WEIGHT = 0.05;
 const double SIGMA_1 = 33.0; // Nova melhor solução global
 const double SIGMA_2 = 13.0; // Melhorou a solução corrente
 const double SIGMA_3 = 3.0;  // Solução pior aceita pelo critério de aceitação (nesse caso apenas o SA)
 
 tuple<FO, Solution2D> solveMT_ALNS(
+    const ALNSParams& parameters,
     Graph &graph, 
     const Instance &instance, 
     mt19937& gen, 
@@ -42,6 +37,7 @@ tuple<FO, Solution2D> solveMT_ALNS(
 
     auto mt_alns_solution = alns(
         initial_solution,
+        parameters,
         graph,
         instance,
         gen 
@@ -60,6 +56,74 @@ tuple<FO, Solution2D> solveMT_ALNS(
     }
 
     return make_tuple(mt_alns_fo, mt_alns_solution);
+}
+
+void factorialTestMT_ALNS(
+    Graph& graph,
+    const Instance& instance,
+    mt19937& gen,
+    const bool verbose
+){
+    const string csv_path = "../Results/MT_ALNS/fac_test_alns.csv";
+    const vector<string> csv_labels = {
+        "Iterations",
+        "Alpha",
+        "ReactionFactor",
+        "FO",
+        "Duracao"
+    };
+    CsvBuilder *csv_builder = new CsvBuilder(csv_path, csv_labels);
+
+    const vector<int> iteration_levels          = {25, 50, 75, 100};
+    const vector<double> alpha_levels           = {0.85, 0.90, 0.95, 0.97};
+    const vector<double> reaction_factor_levels = {0.05, 0.10, 0.20, 0.30};
+
+    int configs = iteration_levels.size() * alpha_levels.size() * reaction_factor_levels.size();
+    int i_config = 0;
+
+    ALNSParams params;
+    for(const auto &iterations : iteration_levels){
+        for(const auto &alpha : alpha_levels){
+            for(const auto &reaction_factor : reaction_factor_levels){
+                params.Iterations = iterations;
+                params.Alpha = alpha;
+                params.ReactionFactor = reaction_factor;
+
+                const auto alns_start = chrono::steady_clock::now();
+
+                auto [fo, sol] = solveMT_ALNS(
+                    params,
+                    graph,
+                    instance,
+                    gen,
+                    false
+                );
+
+                if(verbose){
+                    cout << "[INFO] Configuracao " << ++i_config << "/" << configs << " concluida!" << endl;
+                }
+                
+                const auto alns_end = chrono::steady_clock::now();
+                const chrono::duration<double, milli> alns_duration = alns_end - alns_start;
+
+                vector<double> csv_values = {
+                    (double) iterations,
+                    (double) alpha,
+                    (double) reaction_factor,
+                    (double) fo.makespan,
+                    (double) alns_duration.count()
+                };
+                csv_builder->addLine(csv_values);
+            }
+        }
+    }
+
+    if(verbose){
+        cout << "[INFO] Tabela " << csv_path << " construida com sucesso!" << endl;
+    }
+    
+    delete csv_builder;
+    return;
 }
 
 AdaptiveRoulette::AdaptiveRoulette(int num_operators, double initial_weight)
@@ -1522,7 +1586,13 @@ Solution2D regretInsertion(
     return solution;
 }
 
-Solution2D alns(Solution2D solution_2d, Graph& graph, const Instance& instance, mt19937& gen) {
+Solution2D alns(
+    Solution2D solution_2d,
+    const ALNSParams& parameters,
+    Graph& graph,
+    const Instance& instance,
+    mt19937& gen
+) {
     const Penalties penalties = getPenalties(instance);
 
     Solution2D curr_solution = solution_2d;
@@ -1536,10 +1606,10 @@ Solution2D alns(Solution2D solution_2d, Graph& graph, const Instance& instance, 
 
     int max_q = max(1, min(15, (int)ceil(0.3 * instance.n_required_edges)));
     uniform_real_distribution<double> real_dis(0.0, 1.0);
-    double temp = INITIAL_TEMP;
+    double temp = parameters.InitialTemp;
 
-    while (temp > MIN_TEMP) {
-        for (int iter = 0; iter < ITERATIONS; ++iter) {
+    while (temp > parameters.MinTemp) {
+        for (int iter = 0; iter < parameters.Iterations; ++iter) {
             int q = getRandomInteger(1, max_q, gen);
             int destroy_op = destroy_roulette.select(gen);
             int repair_op = repair_roulette.select(gen);
@@ -1605,9 +1675,9 @@ Solution2D alns(Solution2D solution_2d, Graph& graph, const Instance& instance, 
             repair_roulette.recordUse(repair_op, reward);
         }
 
-        destroy_roulette.updateWeights(REACTION_FACTOR, MIN_ROULETTE_WEIGHT);
-        repair_roulette.updateWeights(REACTION_FACTOR, MIN_ROULETTE_WEIGHT);
-        temp *= ALPHA;
+        destroy_roulette.updateWeights(parameters.ReactionFactor, MIN_ROULETTE_WEIGHT);
+        repair_roulette.updateWeights(parameters.ReactionFactor, MIN_ROULETTE_WEIGHT);
+        temp *= parameters.Alpha;
     }
 
     return best_solution;

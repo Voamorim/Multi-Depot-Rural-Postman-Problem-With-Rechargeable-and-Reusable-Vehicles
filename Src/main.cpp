@@ -53,7 +53,7 @@ int main(int argc, char** argv){
     graph.calcDistMatrix();
 
     VNSParams vns_params;
-    //ALNSParams alns_params;
+    ALNSParams alns_params;
             
     switch (solution_method){
         case MT_HEURISTIC:
@@ -80,11 +80,18 @@ int main(int argc, char** argv){
             break;
 
         case ALNS_METAHEURISTIC:
-            if(verbose){
-                cout << "Opcao Metaheuristica MT+ALNS selecionada!" << endl << endl;
-            }
 
-            solveMT_ALNS(graph, instance, gen, verbose);
+            if(factorial_test){
+                if(verbose){
+                    cout << "Opcao Teste Fatorial para a Metaheuristica MT+ALNS selecionada!" << endl << endl;
+                }
+                factorialTestMT_ALNS(graph, instance, gen, verbose);
+            } else {
+                if(verbose){
+                    cout << "Opcao Metaheuristica MT+ALNS selecionada!" << endl << endl;
+                }
+                solveMT_ALNS(alns_params, graph, instance, gen, verbose);
+            }
 
             break;
     }

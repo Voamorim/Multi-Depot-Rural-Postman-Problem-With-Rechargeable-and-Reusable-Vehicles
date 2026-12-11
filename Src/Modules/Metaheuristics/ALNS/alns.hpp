@@ -1,8 +1,10 @@
 #ifndef ALNS_HPP
 #define ALNS_HPP
 
+#include <chrono>
 #include <cmath>
 
+#include "build_csv.hpp"
 #include "graph.hpp"
 #include "md_rpp_rrv.hpp"
 #include "instance.hpp"
@@ -10,6 +12,15 @@
 #include "evaluate.hpp"
 #include "timer.hpp"
 #include "mt.hpp"
+
+struct ALNSParams {
+    int Iterations = 50;
+    double Alpha = 0.95;
+    double ReactionFactor = 0.10;
+
+    double InitialTemp = 500.0;
+    double MinTemp = 0.05;
+};
 
 struct AdaptiveRoulette {
     vector<double> weights;
@@ -24,14 +35,23 @@ struct AdaptiveRoulette {
 };
 
 tuple<FO, Solution2D> solveMT_ALNS(
+    const ALNSParams& parameters,
     Graph &graph, 
     const Instance &instance, 
     mt19937& gen, 
     const bool verbose
 );
 
+void factorialTestMT_ALNS(
+    Graph& graph,
+    const Instance& instance,
+    mt19937& gen,
+    const bool verbose
+);
+
 Solution2D alns(
     Solution2D solution_2d, 
+    const ALNSParams& parameters,
     Graph& graph, 
     const Instance& instance, 
     mt19937& gen
