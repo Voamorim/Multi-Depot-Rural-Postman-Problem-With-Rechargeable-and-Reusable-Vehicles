@@ -109,12 +109,6 @@ int main(int argc, char** argv){
             }
 
             break;
-
-        case ALL:
-
-            
-
-            break;
     }
     return 0;
 }
