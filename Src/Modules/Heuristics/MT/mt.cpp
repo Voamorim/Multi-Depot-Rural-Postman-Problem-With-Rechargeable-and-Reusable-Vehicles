@@ -27,7 +27,8 @@ pair<double, int> getClosestFeasibleDepot(
     const vector<pair<int, int>>& remaining_required_edges,
     const vector<vector<double>>& dist_matrix,
     Graph& graph,
-    const Instance& instance
+    const Instance& instance,
+    const set<int>& visited_depots
 );
 
 tuple<FO, vector<vector<vector<int>>>> solveMT(
@@ -62,11 +63,18 @@ tuple<FO, vector<vector<vector<int>>>> MT(
 
     // Conjunto de arestas obrigatorias restantes 
     vector<pair<int, int>> remaining_required_edges = getRequiredEdges(instance);
+    vector<size_t> visited_at_remaining_count(
+        instance.n_vehicles,
+        remaining_required_edges.size()
+    );
 
     // No atual de cada um dos veiculos
     //
     // Inicializado com o deposito inicial de cada veiculo
     vector<int> curr_node = instance.initial_depots; 
+
+    // Depositos visitados sem cobrir uma aresta obrigatoria
+    vector<set<int>> visited_depots(instance.n_vehicles);
 
     // Bateria utilizada por cada um dos veiculos antes do final da
     // viagem
@@ -77,6 +85,8 @@ tuple<FO, vector<vector<vector<int>>>> MT(
     // routes[veiculo][viagem][no]
     vector<vector<vector<int>>> routes (instance.n_vehicles);
     for(int vehicle = 0; vehicle < instance.n_vehicles; ++vehicle){
+        visited_depots[vehicle].insert(curr_node[vehicle]);
+
         // Rota com apenas a cidade inicial
         vector<int> initial_trip (1, curr_node[vehicle]);
         routes[vehicle].push_back(initial_trip);
@@ -85,6 +95,14 @@ tuple<FO, vector<vector<vector<int>>>> MT(
     while(!remaining_required_edges.empty()){
         // Identifica o veiculo que fica livre mais cedo
         int vehicle = getMinMakespanVehicle(vehicle_times, instance);
+
+        if(visited_at_remaining_count[vehicle] != remaining_required_edges.size()){
+            visited_depots[vehicle].clear();
+            if(instance.depots.find(curr_node[vehicle]) != instance.depots.end()){
+                visited_depots[vehicle].insert(curr_node[vehicle]);
+            }
+            visited_at_remaining_count[vehicle] = remaining_required_edges.size();
+        }
 
         // Verifica se todos os veiculos "morreram" no caminho
         if(vehicle_times[vehicle] == numeric_limits<double>::max()){
@@ -152,10 +170,13 @@ tuple<FO, vector<vector<vector<int>>>> MT(
                 remaining_required_edges,
                 dist_matrix,
                 graph,
-                instance
+                instance,
+                visited_depots[vehicle]
             );
 
-            if(next_depot != -1 and (used_capacity[vehicle] + dist_to_depot <= instance.capacity + EPS)){
+            if(next_depot != -1 and
+               visited_depots[vehicle].count(next_depot) == 0 and
+               (used_capacity[vehicle] + dist_to_depot <= instance.capacity + EPS)){
                 // Obtem caminho para o deposito mais proximo 
                 vector<int> path_to_depot;
                 path_to_depot = graph.getPath(curr_node[vehicle], next_depot);
@@ -171,6 +192,7 @@ tuple<FO, vector<vector<vector<int>>>> MT(
                 vehicle_times[vehicle] += dist_to_depot + instance.recharge_time;
                 curr_node[vehicle] = next_depot;
                 used_capacity[vehicle] = 0.0;
+                visited_depots[vehicle].insert(next_depot);
 
                 // É iniciada uma nova viagem
                 routes[vehicle].push_back({curr_node[vehicle]});
@@ -183,7 +205,12 @@ tuple<FO, vector<vector<vector<int>>>> MT(
 
     // Todos os veiculos retornam a um deposito no final
     for(int vehicle = 0; vehicle < instance.n_vehicles; ++vehicle){
-        if(vehicle_times[vehicle] == numeric_limits<double>::max()) continue;
+        if(vehicle_times[vehicle] == numeric_limits<double>::max()){
+            if(!routes[vehicle].empty() and routes[vehicle].back().size() <= 1){
+                routes[vehicle].pop_back();
+            }
+            continue;
+        }
 
         if(instance.depots.find(curr_node[vehicle]) == instance.depots.end()){
             int final_depot;
@@ -332,7 +359,8 @@ pair<double, int> getClosestFeasibleDepot(
     const vector<pair<int, int>>& remaining_required_edges,
     const vector<vector<double>>& dist_matrix,
     Graph& graph,
-    const Instance& instance
+    const Instance& instance,
+    const set<int>& visited_depots
 ){
     int closest_depot = -1;
     double min_total_dist_via_depot = numeric_limits<double>::max();
@@ -343,8 +371,7 @@ pair<double, int> getClosestFeasibleDepot(
     double edge_w = graph.getEdge(v, u);
 
     for(int depot : instance.depots){
-        // Se o veiculo ja esta neste deposito, nao pode escolher ele
-        if(depot == curr_node) continue;
+        if(depot == curr_node or visited_depots.count(depot) > 0) continue;
 
         double curr_to_depot = dist_matrix[curr_node][depot];
         if(curr_to_depot > remaining_capacity + EPS or 

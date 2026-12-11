@@ -27,7 +27,7 @@ char Args::getInstancesSet(const int argc, char **argv){
     return 'A';
 }
 
-string Args::getInputFile(const int& argc, char **argv){
+tuple<string, char> Args::getInputFile(const int& argc, char **argv){
     int instance_id = getInstanceId(argc, argv);
     char instance_set = getInstancesSet(argc, argv);
 
@@ -35,7 +35,7 @@ string Args::getInputFile(const int& argc, char **argv){
     string file_name = dir_path + instance_set + to_string(instance_id) + ".txt"s;
 
     string instance_path = INSTANCES_PATH + file_name;
-    return instance_path;
+    return make_tuple(instance_path, instance_set);
 }
 
 int Args::getSolutionMethod(const int &argc, char** argv){

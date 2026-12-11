@@ -104,6 +104,11 @@ void Graph::buildGraph(const Instance& instance){
         int to = edge.to;
         double weight = edge.weight;
 
+        double curr_w = getEdge(from, to);
+        if(curr_w != 0.0 and curr_w < weight){
+            continue; 
+        }
+
         setEdge(from, to, weight);
         if(!instance.directed){
             setEdge(to, from, weight);

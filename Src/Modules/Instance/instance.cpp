@@ -1,6 +1,6 @@
 #include "instance.hpp"
 
-Instance readInstance(ifstream& input_file, double recharge_time)
+Instance readInstance(ifstream& input_file, char instance_set, double recharge_time)
 {
     Instance instance;
   
@@ -23,6 +23,9 @@ Instance readInstance(ifstream& input_file, double recharge_time)
 
     // Capacidade
     input_file >> instance.capacity;
+    if(instance_set == 'B' or instance_set == 'C'){
+        instance.capacity = 31.0;
+    }
 
     // Arestas Obrigatorias
     input_file >> instance.n_required_edges;

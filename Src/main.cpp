@@ -23,7 +23,9 @@ int main(int argc, char** argv){
     mt19937 gen(rd());
 
     // Faz o parsing do argc argv
-    string input_file_path = Args().getInputFile(argc, argv);
+    string input_file_path;
+    char instance_set;
+    tie(input_file_path, instance_set) = Args().getInputFile(argc, argv);
     int solution_method = Args().getSolutionMethod(argc, argv);
     bool factorial_test = Args().getFactorialTestFlag(argc, argv);
     bool verbose = Args().getVerboseFlag(argc, argv);
@@ -39,7 +41,7 @@ int main(int argc, char** argv){
     }
 
     // Le a instancia do arquivo de entrada especificado 
-    Instance instance = readInstance(instance_file);
+    Instance instance = readInstance(instance_file, instance_set);
     instance_file.close();
 
     // Imprime os parametros do problema de acordo com o arquivo de entrada escolhido 
@@ -54,13 +56,26 @@ int main(int argc, char** argv){
 
     VNSParams vns_params;
     ALNSParams alns_params;
-            
+
+    FO fo;
+    vector<vector<vector<int>>> sol;
+
     switch (solution_method){
         case MT_HEURISTIC:
             if(verbose){
                 cout << "Opcao Heuristica MT selecionada!" << endl << endl;
             }
-            solveMT(graph, instance, verbose);
+            tie(fo, sol) = solveMT(graph, instance, verbose);
+
+            cout << "makespan: " << fo.makespan << endl;
+            cout << "feasible: " << fo.feasible << endl;
+
+            cout << "Battery excess: " << fo.battery_excess << endl;
+            cout << "Invalid depots: " << fo.invalid_depots << endl;
+            cout << "Missing edges: " << fo.missing_edges << endl;
+            cout << "Unnecessary trips: " << fo.unnecessary_trips << endl;
+            cout << "Unvisited req edges: " << fo.unvisited_required_edges << endl;
+
             break;
 
         case VNS_METAHEURISTIC:
@@ -92,6 +107,12 @@ int main(int argc, char** argv){
                 }
                 solveMT_ALNS(alns_params, graph, instance, gen, verbose);
             }
+
+            break;
+
+        case ALL:
+
+            
 
             break;
     }

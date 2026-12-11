@@ -12,7 +12,8 @@ using namespace std;
 enum SolutionMethod {
     MT_HEURISTIC = 1,
     VNS_METAHEURISTIC = 2,
-    ALNS_METAHEURISTIC = 3
+    ALNS_METAHEURISTIC = 3,
+    ALL = 4
 };
 
 class Args {
@@ -21,7 +22,7 @@ class Args {
         int getInstanceId(const int argc, char **argv) ;
         char getInstancesSet(const int argc, char **argv);
     public:
-        string getInputFile(const int& argc, char **argv);
+        tuple<string, char> getInputFile(const int& argc, char **argv);
         int getSolutionMethod(const int& argc, char **argv);
         bool getVerboseFlag(const int &argc, char **argv);
         bool getFactorialTestFlag(const int &argc, char **argv);
