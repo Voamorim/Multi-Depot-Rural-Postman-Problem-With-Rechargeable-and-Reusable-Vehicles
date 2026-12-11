@@ -1,6 +1,6 @@
 #include "vns.hpp"
 
-const int INTRA_ROUTE_NEIGHBORHOOD_OPERATORS = 5;
+const int INTRA_ROUTE_NEIGHBORHOOD_OPERATORS = 6;
 
 // Função para aplicar operador de vizinhança interno na rota
 // de um veículo qualquer
@@ -45,12 +45,138 @@ void updateNeighborhood(
     Timer& timer
 );
 
+tuple<FO, Solution2D> solveMT_VNS(
+    const VNSParams &parameters, 
+    Graph& graph, 
+    const Instance &instance, 
+    mt19937& gen,
+    const bool verbose
+){
+    string label = "Metaheuristica MT+VNS para o problema MD-RPP-RRV";
+    Timer timer(label);
+
+    if(verbose){
+        cout << "Aplicando a Heuristica MT para o problema MD-RPP-RRV..." << endl << endl;
+    }
+    
+    // Aplica a heuristica MT
+    auto [mt_fo, mt_solution] = solveMT(graph, instance, false);
+
+    if(verbose){
+        cout << "=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-" << endl;
+        cout << "          Solucao da Heuristica MT            " << endl;
+        cout << "=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-" << endl;
+        cout << " -> Makespan: " << mt_fo.makespan << endl;
+        cout << " -> Feasible: " << mt_fo.feasible << endl << endl;
+
+        timer.elapsed();
+    }
+
+    // Converte a solucao 3d para 2d para aplicar o VNS
+    Solution2D initial_solution = convert3dSolutionTo2d(mt_solution, instance);
+    auto mt_vns_solution = vns(
+        initial_solution,
+        parameters.VNSMax,
+        parameters.VMax,
+        parameters.VNDMax,
+        graph,
+        instance,
+        gen,
+        timer
+    );
+    FO mt_vns_fo = evaluateSolution2D(mt_vns_solution, graph, instance);
+
+    if(verbose){
+        cout << "=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-" << endl;
+        cout << "               Solucao do MT+VNS              " << endl;
+        cout << "=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-" << endl;
+        cout << " -> Makespan: " << mt_vns_fo.makespan << endl;
+        cout << " -> Feasible: " << mt_vns_fo.feasible << endl; 
+        cout << " -> Melhora ao MT: " << mt_fo.makespan - mt_vns_fo.makespan << endl << endl;
+
+        timer.elapsed();
+    }
+
+    return make_tuple(mt_vns_fo, mt_vns_solution);
+}
+
+void factorialTestMT_VNS(
+    Graph& graph,
+    const Instance& instance,
+    mt19937& gen,
+    const bool verbose
+){
+    // Inicializa tabela csv
+    string csv_path = "../Results/MT_VNS/fac_test_vns.csv";
+    const vector<string> csv_labels = {
+        "VNSMax",
+        "VMax",
+        "VNDMax",
+        "FO",
+        "Duracao"
+    };
+    CsvBuilder *csv_builder = new CsvBuilder(csv_path, csv_labels);
+
+    // Define parametros de teste
+    const vector<int> VNSMaxes      = {100, 200, 500, 1000};
+    const vector<int> VMaxes        = {2, 5, 10, 20};
+    const vector<int> VNDMaxes      = {10, 25, 50, 100};
+
+    int configs = VNSMaxes.size() * VMaxes.size() * VNDMaxes.size();
+    int i_config = 0;
+
+    VNSParams params;
+    for(const auto &VNSMax : VNSMaxes){
+        for(const auto &VMax : VMaxes){
+            for(const auto &VNDMax : VNDMaxes){
+                params.VNSMax = VNSMax;
+                params.VMax = VMax;
+                params.VNDMax = VNDMax;
+
+                const auto mt_vns_start = chrono::steady_clock::now();
+                
+                auto [fo, sol] = solveMT_VNS(
+                    params,
+                    graph,
+                    instance,
+                    gen,
+                    false 
+                );
+
+                if(verbose){
+                    cout << "[INFO] Configuracao" << ++i_config << "/" << configs << " concluida!" << endl;
+                }
+
+                const auto mt_vns_end = chrono::steady_clock::now();
+                const chrono::duration<double, milli> mt_vns_duration = mt_vns_end - mt_vns_start;
+
+                vector<double> csv_values = {
+                    (double) VNSMax,
+                    (double) VMax,
+                    (double) VNDMax,
+                    (double) fo.makespan,
+                    (double) mt_vns_duration.count()
+                };
+
+                csv_builder->addLine(csv_values);
+            }
+        }
+    }
+
+    if(verbose){
+        cout << "[INFO] Tabela " << csv_path << " construida com sucesso!" << endl;
+    }
+
+    delete csv_builder;
+    return;
+}
+
 // VNS (Variable Neighborhood Search)
 Solution2D vns(
     const Solution2D &initial_sol,
     const int VNSMax,
     const int VMax,
-    const int max_iterations_local_search,
+    const int VNDMax,
     Graph& graph,
     const Instance& instance,
     mt19937& gen,
@@ -63,7 +189,7 @@ Solution2D vns(
     FO best_fo = evaluateSolution2D(best_sol, graph, instance);
 
     // Aplica busca local na solucao inicial
-    vnd(best_sol, best_fo, max_iterations_local_search, penalties, graph, instance, gen);
+    vnd(best_sol, best_fo, VNDMax, penalties, graph, instance, gen);
 
     int iterations_without_improvement = 0;
 
@@ -83,7 +209,7 @@ Solution2D vns(
             Solution2D new_sol = perturbation(best_sol, k, dist_matrix, instance, gen);
             FO new_fo = evaluateSolution2D(new_sol, graph, instance);
 
-            vnd(new_sol, new_fo, max_iterations_local_search, penalties, graph, instance, gen);
+            vnd(new_sol, new_fo, VNDMax, penalties, graph, instance, gen);
 
             // Altera Vizinhança
             updateNeighborhood(best_sol, best_fo, new_sol, new_fo, penalties, k, improved, timer);
@@ -130,13 +256,14 @@ void applyIntraRouteNeighborhoodOperator(
             break;
 
         case 3:
-            // Troca de depósitos intermediários
-            depotSwap(
+            // Troca de depositos intermediarios pelo que minimiza o makespan
+            optimizeIntermediateDepot(
                 route,
                 sol.depots_idx[vehicle],
-                instance,
-                gen
+                dist_matrix,
+                instance
             );
+
             break;
         
         case 4:
@@ -152,6 +279,16 @@ void applyIntraRouteNeighborhoodOperator(
         case 5:
             // Remove depósito intermediário entre duas viagens
             tripMerge(
+                route,
+                sol.depots_idx[vehicle],
+                sol.req_edges_idx[vehicle],
+                gen
+            );
+            break;
+
+        case 6:
+            // 2-opt 
+            twoOptRoute(
                 route,
                 sol.depots_idx[vehicle],
                 sol.req_edges_idx[vehicle],
@@ -274,7 +411,7 @@ void updateNeighborhood(
         k = 1;
         improved = true;
 
-        cout << "Nova melhor solucao encontrada!" << endl;
+        cout << "=-=-=- Nova melhor solucao encontrada! =-=-=-=-" << endl;
         timer.elapsed();
         cout << endl;
     } else {

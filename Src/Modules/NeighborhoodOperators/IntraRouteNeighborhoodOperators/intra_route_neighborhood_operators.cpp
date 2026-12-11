@@ -1,4 +1,4 @@
-#include "neighborhood_operators.hpp"
+#include "intra_route_neighborhood_operators.hpp"
 
 // Troca a posição de dois nós intermediários aleatórios dentro de uma rota
 void swapNodesRoute(
@@ -15,10 +15,10 @@ void swapNodesRoute(
 
     if(trip_size < 1) return;
 
-    int node1_idx = getRandomInteger(1, 1 + trip_size, gen);
+    int node1_idx = getRandomInteger(1, trip_size, gen);
     int node2_idx;
     do{
-        node2_idx = getRandomInteger(1, 1 + trip_size, gen);
+        node2_idx = getRandomInteger(1, trip_size, gen);
     } while(node1_idx == node2_idx);
 
     // Mantém consistência de quais posições estão com depósitos e quais com
@@ -43,7 +43,7 @@ void swapNodesRoute(
         while(req_edges_idx[i] != target_req_edge_pos){
             i+=1;
         }
-        depots_idx[i] = target_depot_pos;
+        req_edges_idx[i] = target_depot_pos;
     }
 
     swap(trip[node1_idx], trip[node2_idx]);
@@ -89,6 +89,43 @@ void depotSwap(
     trip[depot_node_pos].u = new_depot;
 }
 
+void optimizeIntermediateDepot(
+    vector<Node> &trip,
+    const vector<int>& depots_idx,
+    const vector<vector<double>>& dist_matrix,
+    const Instance& instance
+){
+    if(depots_idx.size() <= 2) return;
+
+    for(int i = 1; i < depots_idx.size() - 1; ++i){
+        int pos = depots_idx[i];
+        int prev_vertex = trip[pos-1].u;
+        int next_vertex = trip[pos+1].v;
+        
+        double min_cost = numeric_limits<double>::max();
+        int best_depot = trip[pos].v;
+
+        for(const auto& depot : instance.depots){
+            double d1 = dist_matrix[prev_vertex][depot];
+            double d2 = dist_matrix[depot][next_vertex];
+
+            if(d1 == numeric_limits<double>::max() or
+               d2 == numeric_limits<double>::max()){
+                continue;
+            }
+
+            if(d1 + d2 < min_cost){
+                min_cost = d1 + d2;
+                best_depot = depot;
+            }
+        }
+
+        trip[pos].v = best_depot;
+        trip[pos].u = best_depot;
+    }
+    return;
+}
+
 // Remove um depósito intermediário entre duas viagens consecutivas
 void tripMerge(
     vector<Node> &trip, 
@@ -130,4 +167,36 @@ void optimizeLastDepot(
     trip.back().u = final_depot;
     trip.back().type = DEPOT;
     trip.back().edge_id = -1;
+}
+
+void twoOptRoute(
+    vector<Node> &trip,
+    vector<int>& depots_idx,
+    vector<int>& req_edges_idx,
+    mt19937& gen
+){
+    if(trip.size() < 4) return;
+
+    int point1 = getRandomInteger(1, trip.size()-2, gen);
+    int point2;
+    do{
+        point2 = getRandomInteger(1, trip.size()-2, gen);
+    } while(point1 == point2);
+
+    if(point1 > point2) swap(point1, point2);
+
+    reverse(trip.begin() + point1, trip.begin() + point2);
+
+    // Atualiza os indices 
+    int interval_size = point2 - point1 + 1;
+    for(auto &i : depots_idx){
+        if(i >= point1 and i <= point2){
+            i = (interval_size + point1) - i;
+        }
+    }
+    for(auto &i : req_edges_idx){
+        if(i >= point1 and i <= point2){
+            i = (interval_size + point1) - i;
+        }
+    }
 }

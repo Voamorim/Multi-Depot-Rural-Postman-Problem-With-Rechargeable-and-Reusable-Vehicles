@@ -11,6 +11,57 @@ const double SIGMA_1 = 33.0; // Nova melhor solução global
 const double SIGMA_2 = 13.0; // Melhorou a solução corrente
 const double SIGMA_3 = 3.0;  // Solução pior aceita pelo critério de aceitação (nesse caso apenas o SA)
 
+tuple<FO, Solution2D> solveMT_ALNS(
+    Graph &graph, 
+    const Instance &instance, 
+    mt19937& gen, 
+    const bool verbose
+){
+    string label = "Metaheuristica MT+ALNS para o problema MD-RPP-RRV";
+    Timer timer(label);
+
+    if(verbose){
+        cout << "Aplicando a Heuristica MT para o problema MD-RPP-RRV..." << endl << endl;
+    }
+
+    // Aplica a heuristica MT
+    auto [mt_fo, mt_solution] = solveMT(graph, instance, false);
+
+    if(verbose){
+        cout << "=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-" << endl;
+        cout << "          Solucao da Heuristica MT            " << endl;
+        cout << "=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-" << endl;
+        cout << " -> Makespan: " << mt_fo.makespan << endl;
+        cout << " -> Feasible: " << mt_fo.feasible << endl << endl;
+
+        timer.elapsed(); 
+    }
+
+    // Converte a solucao 3d para 2d para aplicar o ALNS
+    Solution2D initial_solution = convert3dSolutionTo2d(mt_solution, instance);
+
+    auto mt_alns_solution = alns(
+        initial_solution,
+        graph,
+        instance,
+        gen 
+    );
+    FO mt_alns_fo = evaluateSolution2D(mt_alns_solution, graph, instance);
+
+    if(verbose){
+        cout << "=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-" << endl;
+        cout << "              Solucao do MT+ALNS              " << endl;
+        cout << "=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-" << endl;
+        cout << " -> Makespan: " << mt_alns_fo.makespan << endl;
+        cout << " -> Feasible: " << mt_alns_fo.feasible << endl; 
+        cout << " -> Melhora ao MT: " << mt_fo.makespan - mt_alns_fo.makespan << endl << endl;
+
+        timer.elapsed();
+    }
+
+    return make_tuple(mt_alns_fo, mt_alns_solution);
+}
+
 AdaptiveRoulette::AdaptiveRoulette(int num_operators, double initial_weight)
     : weights(num_operators, initial_weight),
       scores(num_operators, 0.0),
@@ -1471,7 +1522,7 @@ Solution2D regretInsertion(
     return solution;
 }
 
-Solution2D alns(Solution2D solution_2d, FO& sol_fo, Graph& graph, const Instance& instance, mt19937& gen) {
+Solution2D alns(Solution2D solution_2d, Graph& graph, const Instance& instance, mt19937& gen) {
     const Penalties penalties = getPenalties(instance);
 
     Solution2D curr_solution = solution_2d;
@@ -1559,6 +1610,5 @@ Solution2D alns(Solution2D solution_2d, FO& sol_fo, Graph& graph, const Instance
         temp *= ALPHA;
     }
 
-    sol_fo = best_fo;
     return best_solution;
 }

@@ -1,7 +1,7 @@
 COMPILER 		= g++
 
-FLAGS   		= -std=c++17 -O3 -Wshadow -flto
-LDFLAGS 		= -std=c++17 -O3 -flto -lm
+FLAGS   		= -std=c++17 -O1 -g -Wshadow -fsanitize=address,undefined -fno-omit-frame-pointer
+LDFLAGS 		= -std=c++17 -fsanitize=address,undefined -lm
 
 BINARYDIR   	= Binary
 EXENAME 		= main

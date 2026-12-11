@@ -6,6 +6,7 @@
 #include "md_rpp_rrv.hpp"
 #include "utils.hpp"
 #include "evaluate.hpp"
+#include "timer.hpp"
 
 #include <vector>
 #include <tuple>
@@ -15,9 +16,7 @@
 
 using namespace std;
 
-tuple<FO, vector<vector<vector<int>>>> MT(
-    Graph& graph, 
-    const Instance& instance
-);
+tuple<FO, vector<vector<vector<int>>>> solveMT(Graph& graph, const Instance &instance, const bool verbose);
+tuple<FO, vector<vector<vector<int>>>> MT(Graph& graph, const Instance& instance);
 
 #endif

@@ -9,6 +9,12 @@ using namespace std;
 
 #define INSTANCES_PATH "../Instances/ParsedInstances/Instances/"
 
+enum SolutionMethod {
+    MT_HEURISTIC = 1,
+    VNS_METAHEURISTIC = 2,
+    ALNS_METAHEURISTIC = 3
+};
+
 class Args {
     private:
         int getId(const int argc, char** argv, const string& flag, const string& full_flag);
@@ -16,6 +22,9 @@ class Args {
         char getInstancesSet(const int argc, char **argv);
     public:
         string getInputFile(const int& argc, char **argv);
+        int getSolutionMethod(const int& argc, char **argv);
+        bool getVerboseFlag(const int &argc, char **argv);
+        bool getFactorialTestFlag(const int &argc, char **argv);
 };
 
 #endif

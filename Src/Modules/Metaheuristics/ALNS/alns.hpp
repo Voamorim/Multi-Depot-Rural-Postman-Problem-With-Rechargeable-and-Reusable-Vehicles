@@ -3,10 +3,13 @@
 
 #include <cmath>
 
+#include "graph.hpp"
 #include "md_rpp_rrv.hpp"
 #include "instance.hpp"
-#include "neighborhood_operators.hpp"
+#include "intra_route_neighborhood_operators.hpp"
 #include "evaluate.hpp"
+#include "timer.hpp"
+#include "mt.hpp"
 
 struct AdaptiveRoulette {
     vector<double> weights;
@@ -20,7 +23,19 @@ struct AdaptiveRoulette {
     void updateWeights(double reaction_factor, double min_weight = 0.05);
 };
 
-Solution2D alns(Solution2D solution_2d, FO& sol_fo, Graph& graph, const Instance& instance, mt19937& gen);
+tuple<FO, Solution2D> solveMT_ALNS(
+    Graph &graph, 
+    const Instance &instance, 
+    mt19937& gen, 
+    const bool verbose
+);
+
+Solution2D alns(
+    Solution2D solution_2d, 
+    Graph& graph, 
+    const Instance& instance, 
+    mt19937& gen
+);
 
 // Remove q arestas obrigatórias relacionadas entre si (Shaw Removal) da Solution2D
 // e retorna o vetor com os nós (REQ_EDGE) removidos
