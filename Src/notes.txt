@@ -1,5 +1,3 @@
 Set A: todas instancias funcionando
 
-Set B: B5 e B7 nao funcionam. de resto, mesma coisa do artigo e funciona perfeitamente
-
-Set C: nada funcionando por enquanto
+Sets B e C: instancias 5 e 7 nao funcionam. de resto, mesma coisa do artigo e funciona perfeitamente

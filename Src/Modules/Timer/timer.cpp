@@ -8,6 +8,12 @@ Timer::~Timer() {
     }
 }
 
+double Timer::getElapsed() {
+    auto now = chrono::steady_clock::now();
+    chrono::duration<double, milli> duration = now - start;
+    return duration.count();
+}
+
 void Timer::elapsed() {
     auto now = chrono::steady_clock::now();
     chrono::duration<double, milli> duration = now - start;

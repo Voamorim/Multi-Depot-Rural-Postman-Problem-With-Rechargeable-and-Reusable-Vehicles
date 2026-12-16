@@ -15,6 +15,7 @@ class CsvBuilder {
 	ofstream csv_file;
 
 	void addLine(const vector<double>& values);
+	void addLine(const vector<string>& values);
 
 	CsvBuilder(const string& _csv_file, const vector<string>& labels);
 	~CsvBuilder();

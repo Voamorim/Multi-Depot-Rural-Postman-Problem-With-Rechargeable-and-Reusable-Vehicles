@@ -42,7 +42,8 @@ void updateNeighborhood(
     const Penalties &penalties,
     int &k,
     bool &improved,
-    Timer& timer
+    Timer& timer,
+    const bool verbose
 );
 
 tuple<FO, Solution2D> solveMT_VNS(
@@ -82,7 +83,8 @@ tuple<FO, Solution2D> solveMT_VNS(
         graph,
         instance,
         gen,
-        timer
+        timer,
+        verbose
     );
     FO mt_vns_fo = evaluateSolution2D(mt_vns_solution, graph, instance);
 
@@ -180,7 +182,8 @@ Solution2D vns(
     Graph& graph,
     const Instance& instance,
     mt19937& gen,
-    Timer& timer
+    Timer& timer,
+    const bool verbose
 ){
     const Penalties penalties = getPenalties(instance);
     const vector<vector<double>>& dist_matrix = graph.getDistMatrix();
@@ -195,9 +198,11 @@ Solution2D vns(
 
     while(true){
         if(iterations_without_improvement >= VNSMax){
-            cout << "Criterio de parada por estagnacao acionado!" << endl;
-            timer.elapsed();
-            cout << endl;
+            if(verbose){
+                cout << "Criterio de parada por estagnacao acionado!" << endl;
+                timer.elapsed();
+                cout << endl;
+            }
             break;
         }
 
@@ -212,7 +217,7 @@ Solution2D vns(
             vnd(new_sol, new_fo, VNDMax, penalties, graph, instance, gen);
 
             // Altera Vizinhança
-            updateNeighborhood(best_sol, best_fo, new_sol, new_fo, penalties, k, improved, timer);
+            updateNeighborhood(best_sol, best_fo, new_sol, new_fo, penalties, k, improved, timer, verbose);
         }
 
         if(improved){
@@ -400,7 +405,8 @@ void updateNeighborhood(
     const Penalties &penalties,
     int &k,
     bool &improved,
-    Timer& timer
+    Timer& timer,
+    const bool verbose
 ){
     double best_fitness = best_fo.getFitness(penalties);
     double new_fitness = new_fo.getFitness(penalties);
@@ -411,9 +417,11 @@ void updateNeighborhood(
         k = 1;
         improved = true;
 
-        cout << "=-=-=- Nova melhor solucao encontrada! =-=-=-=-" << endl;
-        timer.elapsed();
-        cout << endl;
+        if(verbose){
+            cout << "=-=-=- Nova melhor solucao encontrada! =-=-=-=-" << endl;
+            timer.elapsed();
+            cout << endl;
+        }
     } else {
         k += 1;
     }

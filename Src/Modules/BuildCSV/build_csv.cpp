@@ -39,3 +39,14 @@ void CsvBuilder::addLine(const vector<double>& values) {
 	}
 	csv_file << endl;
 }
+
+void CsvBuilder::addLine(const vector<string>& values) {
+	for (int i = 0; i < values.size(); ++i) {
+		csv_file << values[i];
+
+		if (i < values.size() - 1) {
+			csv_file << ',';
+		}
+	}
+	csv_file << endl;
+}

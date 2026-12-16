@@ -49,8 +49,9 @@ int Args::getSolutionMethod(const int &argc, char** argv){
             if(method == "mt" or method == "MT") return MT_HEURISTIC;
             if(method == "vns" or method == "VNS") return VNS_METAHEURISTIC;
             if(method == "alns" or method == "ALNS") return ALNS_METAHEURISTIC;
+            if(method == "all" or method == "ALL") return ALL;
 
-            cerr << "[args.cpp] ERRO: O metodo " << method << " nao foi implementado. Use \"MT\", \"VNS\" ou \"ALNS\"" << endl;
+            cerr << "[args.cpp] ERRO: O metodo " << method << " nao foi implementado. Use \"MT\", \"VNS\", \"ALNS\" ou \"ALL\"" << endl;
             exit(1);
         }
     }

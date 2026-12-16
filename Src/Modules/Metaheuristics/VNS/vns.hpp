@@ -47,7 +47,8 @@ Solution2D vns(
     Graph& graph,
     const Instance& instance,
     mt19937& gen,
-    Timer& timer
+    Timer& timer,
+    const bool verbose
 );
 
 #endif

@@ -14,7 +14,7 @@
 #include "mt.hpp"
 
 struct ALNSParams {
-    int Iterations = 50;
+    int Iterations = 25;
     double Alpha = 0.95;
     double ReactionFactor = 0.10;
 
