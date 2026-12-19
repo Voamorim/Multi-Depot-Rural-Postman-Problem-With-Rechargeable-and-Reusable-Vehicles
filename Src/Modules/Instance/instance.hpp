@@ -43,4 +43,9 @@ Instance readInstance(ifstream& input_file, char instance_set, double recharge_t
 
 void debugInstance(const Instance& instance);
 
+// Retorna um set com as arestas obrigatorias
+set<pair<int, int>> getReqEdgesSet(
+    const Instance& instance
+);
+
 #endif

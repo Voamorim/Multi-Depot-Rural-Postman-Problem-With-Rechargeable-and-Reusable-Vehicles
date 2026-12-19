@@ -3,6 +3,8 @@
 void initFO(FO& fo, const Instance& instance);
 set<pair<int, int>> getReqEdgesSet(const Instance& instance);
 
+// Define os pesos para cada tipo de infração no
+// fitness
 Penalties getPenalties(const Instance& instance){
     Penalties p;
     p.missing_edges = instance.capacity * 10.0;
@@ -15,9 +17,9 @@ Penalties getPenalties(const Instance& instance){
 }
 
 FO evaluate(
-    const vector<vector<vector<int>>> &routes,    // Vetor de rotas, por veiculo
+    const vector<vector<vector<int>>> &routes,  // Vetor de rotas, por veiculo
     Graph& graph, 
-    const Instance& instance                // Valores da instancia 
+    const Instance& instance
 ){
     FO fo;
     initFO(fo, instance);
@@ -257,22 +259,4 @@ void initFO(FO& fo, const Instance& instance){
     fo.invalid_depots = 0;
     fo.trips_counter.assign(instance.n_vehicles, 0);
     fo.vehicle_times.assign(instance.n_vehicles, 0.0);
-}
-
-set<pair<int, int>> getReqEdgesSet(const Instance& instance){
-    set<pair<int, int>> remaining_required_edges;
-    for (const int i_edge : instance.required_edges){
-        const Edge& edge = instance.edges[i_edge];
-
-        pair<int, int> e;
-
-        if(!instance.directed and edge.from > edge.to){
-            e = make_pair(edge.to, edge.from);
-        } else {
-            e = make_pair(edge.from, edge.to);
-        }
-            
-        remaining_required_edges.insert(e);
-    }
-    return remaining_required_edges;
 }

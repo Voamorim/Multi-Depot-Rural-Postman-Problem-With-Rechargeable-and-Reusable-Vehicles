@@ -143,3 +143,21 @@ void debugInstance(const Instance& instance){
     cout << "Recharge time: " << instance.recharge_time << endl;
     cout << endl;
 }
+
+set<pair<int, int>> getReqEdgesSet(const Instance& instance){
+    set<pair<int, int>> remaining_required_edges;
+    for (const int i_edge : instance.required_edges){
+        const Edge& edge = instance.edges[i_edge];
+
+        pair<int, int> e;
+
+        if(!instance.directed and edge.from > edge.to){
+            e = make_pair(edge.to, edge.from);
+        } else {
+            e = make_pair(edge.from, edge.to);
+        }
+            
+        remaining_required_edges.insert(e);
+    }
+    return remaining_required_edges;
+}
