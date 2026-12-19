@@ -2,7 +2,7 @@
 #define MD_RPP_RRV_HPP
 
 #include "instance.hpp"
-#include "utils.hpp"
+#include "rand.hpp"
 #include "graph.hpp"
 
 #include <vector>

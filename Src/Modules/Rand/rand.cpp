@@ -1,4 +1,4 @@
-#include "utils.hpp"
+#include "rand.hpp"
 
 float getRandomFloat(mt19937& gen) {
         uniform_real_distribution<float> dis(0.0f, 1.0f);

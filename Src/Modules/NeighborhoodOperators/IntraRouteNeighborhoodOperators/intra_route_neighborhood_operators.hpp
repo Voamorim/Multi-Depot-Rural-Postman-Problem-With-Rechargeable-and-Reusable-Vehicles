@@ -6,7 +6,7 @@
 #include <random>
 
 #include "md_rpp_rrv.hpp"
-#include "utils.hpp"
+#include "rand.hpp"
 
 // Troca a posição de dois nós intermediários aleatórios dentro de uma rota
 void swapNodesRoute(

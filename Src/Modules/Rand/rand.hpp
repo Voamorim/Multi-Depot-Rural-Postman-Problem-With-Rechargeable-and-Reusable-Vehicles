@@ -1,5 +1,5 @@
-#ifndef UTILS_HPP
-#define UTILS_HPP
+#ifndef RAND_HPP
+#define RAND_HPP
 
 #include <random>
 

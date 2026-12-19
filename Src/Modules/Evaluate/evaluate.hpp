@@ -4,7 +4,7 @@
 #include "md_rpp_rrv.hpp"
 #include "instance.hpp"
 #include "graph.hpp"
-#include "utils.hpp"
+#include "rand.hpp"
 
 #include <vector>
 #include <iostream>
