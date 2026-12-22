@@ -1,6 +1,6 @@
 #include "build_csv.hpp"
 
-CsvBuilder::CsvBuilder(const string& _csv_file, const vector<string>& labels)
+CsvBuilder::CsvBuilder(filesystem::path _csv_file, const vector<string>& labels)
 	: csv_file(_csv_file) {
 	addLabels(labels);
 }

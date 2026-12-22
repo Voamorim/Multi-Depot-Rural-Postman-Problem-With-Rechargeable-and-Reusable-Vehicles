@@ -3,6 +3,7 @@
 
 #include <chrono>
 #include <cmath>
+#include <filesystem>
 
 #include "build_csv.hpp"
 #include "graph.hpp"
@@ -12,6 +13,9 @@
 #include "evaluate.hpp"
 #include "timer.hpp"
 #include "mt.hpp"
+#include "paths.hpp"
+
+using namespace std;
 
 struct ALNSParams {
     int Iterations = 25;
@@ -45,6 +49,8 @@ tuple<FO, Solution2D> solveMT_ALNS(
 void factorialTestMT_ALNS(
     Graph& graph,
     const Instance& instance,
+    const char instance_set,
+    const int instance_id,
     mt19937& gen,
     const bool verbose
 );

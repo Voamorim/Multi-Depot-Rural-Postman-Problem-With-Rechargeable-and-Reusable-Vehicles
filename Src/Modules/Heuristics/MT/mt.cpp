@@ -37,7 +37,7 @@ tuple<FO, vector<vector<vector<int>>>> solveMT(
     const bool verbose
 ){
     string label = "Heuristica MT para o problema MD-RPP-RRV";
-    Timer timer(label);
+    Timer timer(label, not verbose);
 
     if(verbose){
         cout << "Aplicando a Heuristica MT para o problema MD-RPP-RRV..." << endl << endl;

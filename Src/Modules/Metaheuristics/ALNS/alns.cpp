@@ -13,7 +13,7 @@ tuple<FO, Solution2D> solveMT_ALNS(
     const bool verbose
 ){
     string label = "Metaheuristica MT+ALNS para o problema MD-RPP-RRV";
-    Timer timer(label);
+    Timer timer(label, not verbose);
 
     if(verbose){
         cout << "Aplicando a Heuristica MT para o problema MD-RPP-RRV..." << endl << endl;
@@ -61,10 +61,13 @@ tuple<FO, Solution2D> solveMT_ALNS(
 void factorialTestMT_ALNS(
     Graph& graph,
     const Instance& instance,
+    const char instance_set,
+    const int instance_id,
     mt19937& gen,
     const bool verbose
 ){
-    const string csv_path = "../Results/MT_ALNS/fac_test_alns.csv";
+    // Inicializa tabela csv 
+    filesystem::path csv_path = Paths::getFactorialCsv(instance_set, instance_id, ALNS_METAHEURISTIC);
     const vector<string> csv_labels = {
         "Iterations",
         "Alpha",
@@ -119,7 +122,7 @@ void factorialTestMT_ALNS(
     }
 
     if(verbose){
-        cout << "[INFO] Tabela " << csv_path << " construida com sucesso!" << endl;
+        cout << endl << "[INFO] Tabela " << csv_path << " construida com sucesso!" << endl;
     }
     
     delete csv_builder;

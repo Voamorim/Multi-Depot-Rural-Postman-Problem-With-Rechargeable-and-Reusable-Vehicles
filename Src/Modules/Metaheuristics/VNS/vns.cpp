@@ -1,51 +1,5 @@
 #include "vns.hpp"
 
-const int INTRA_ROUTE_NEIGHBORHOOD_OPERATORS = 6;
-
-// Função para aplicar operador de vizinhança interno na rota
-// de um veículo qualquer
-void applyIntraRouteNeighborhoodOperator(
-    Solution2D& sol,
-    int vehicle,
-    int op,
-    const vector<vector<double>>& dist_matrix,
-    const Instance& instance,
-    mt19937& gen
-);
-
-// Busca Local: Variable Neighborhood Descent (VND)
-void vnd(
-    Solution2D& sol,
-    FO& sol_fo,
-    const int max_iterations_local_search,
-    const Penalties &penalties,
-    Graph& graph,
-    const Instance& instance,
-    mt19937& gen
-);
-
-// Perturbação
-Solution2D perturbation(
-    const Solution2D &curr_sol,
-    const int k,
-    const vector<vector<double>>& dist_matrix,
-    const Instance& instance,
-    mt19937& gen
-);
-
-// Altera vizinhança
-void updateNeighborhood(
-    Solution2D &best_sol,
-    FO &best_fo,
-    const Solution2D &new_sol,
-    const FO& new_fo,
-    const Penalties &penalties,
-    int &k,
-    bool &improved,
-    Timer& timer,
-    const bool verbose
-);
-
 tuple<FO, Solution2D> solveMT_VNS(
     const VNSParams &parameters, 
     Graph& graph, 
@@ -54,7 +8,7 @@ tuple<FO, Solution2D> solveMT_VNS(
     const bool verbose
 ){
     string label = "Metaheuristica MT+VNS para o problema MD-RPP-RRV";
-    Timer timer(label);
+    Timer timer(label, not verbose);
 
     if(verbose){
         cout << "Aplicando a Heuristica MT para o problema MD-RPP-RRV..." << endl << endl;
@@ -105,11 +59,13 @@ tuple<FO, Solution2D> solveMT_VNS(
 void factorialTestMT_VNS(
     Graph& graph,
     const Instance& instance,
+    const char instance_set,
+    const int instance_id,
     mt19937& gen,
     const bool verbose
 ){
     // Inicializa tabela csv
-    string csv_path = "../Results/MT_VNS/fac_test_vns.csv";
+    filesystem::path csv_path = Paths::getFactorialCsv(instance_set, instance_id, VNS_METAHEURISTIC);
     const vector<string> csv_labels = {
         "VNSMax",
         "VMax",
@@ -166,12 +122,58 @@ void factorialTestMT_VNS(
     }
 
     if(verbose){
-        cout << "[INFO] Tabela " << csv_path << " construida com sucesso!" << endl;
+        cout << endl << "[INFO] Tabela " << csv_path << " construida com sucesso!" << endl;
     }
 
     delete csv_builder;
     return;
 }
+
+const int INTRA_ROUTE_NEIGHBORHOOD_OPERATORS = 6;
+
+// Função para aplicar operador de vizinhança interno na rota
+// de um veículo qualquer
+void applyIntraRouteNeighborhoodOperator(
+    Solution2D& sol,
+    int vehicle,
+    int op,
+    const vector<vector<double>>& dist_matrix,
+    const Instance& instance,
+    mt19937& gen
+);
+
+// Busca Local: Variable Neighborhood Descent (VND)
+void vnd(
+    Solution2D& sol,
+    FO& sol_fo,
+    const int max_iterations_local_search,
+    const Penalties &penalties,
+    Graph& graph,
+    const Instance& instance,
+    mt19937& gen
+);
+
+// Perturbação
+Solution2D perturbation(
+    const Solution2D &curr_sol,
+    const int k,
+    const vector<vector<double>>& dist_matrix,
+    const Instance& instance,
+    mt19937& gen
+);
+
+// Altera vizinhança
+void updateNeighborhood(
+    Solution2D &best_sol,
+    FO &best_fo,
+    const Solution2D &new_sol,
+    const FO& new_fo,
+    const Penalties &penalties,
+    int &k,
+    bool &improved,
+    Timer& timer,
+    const bool verbose
+);
 
 // VNS (Variable Neighborhood Search)
 Solution2D vns(

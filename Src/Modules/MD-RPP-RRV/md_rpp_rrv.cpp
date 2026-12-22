@@ -24,7 +24,7 @@ Solution2D convert3dSolutionTo2d(
             vehicle_routes[vehicle].push_back(new_node);
 
             // Marca a posição do depósito na rota
-            //solution.depots_idx[vehicle].push_back(vehicle_routes[vehicle].size()-1);
+            solution.depots_idx[vehicle].push_back(vehicle_routes[vehicle].size()-1);
             continue;
         }
 

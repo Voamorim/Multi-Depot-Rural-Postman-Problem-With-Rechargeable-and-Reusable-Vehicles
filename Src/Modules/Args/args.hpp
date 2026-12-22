@@ -1,13 +1,14 @@
 #ifndef ARGS_HPP
 #define ARGS_HPP
 
+#include "paths.hpp"
+
 #include <string>
 #include <iostream>
 #include <cstring>
+#include <filesystem>
 
 using namespace std;
-
-#define INSTANCES_PATH "../Instances/ParsedInstances/Instances/"
 
 enum SolutionMethod {
     MT_HEURISTIC = 1,
@@ -22,7 +23,7 @@ class Args {
         int getInstanceId(const int argc, char **argv) ;
         char getInstancesSet(const int argc, char **argv);
     public:
-        tuple<string, char> getInputFile(const int& argc, char **argv);
+        tuple<filesystem::path, char, int> getInputFile(const int& argc, char **argv);
         int getSolutionMethod(const int& argc, char **argv);
         bool getVerboseFlag(const int &argc, char **argv);
         bool getFactorialTestFlag(const int &argc, char **argv);

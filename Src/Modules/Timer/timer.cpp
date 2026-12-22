@@ -1,6 +1,6 @@
 #include "timer.hpp"
 
-Timer::Timer(string _name) : name(_name), start(chrono::steady_clock::now()), running(true) {}
+Timer::Timer(string _name, bool _silent) : name(_name), start(chrono::steady_clock::now()), running(true), silent(_silent) {}
 
 Timer::~Timer() {
     if (running) {
@@ -24,7 +24,11 @@ void Timer::elapsed() {
 void Timer::stop() {
     auto end = chrono::steady_clock::now();
     chrono::duration<double, milli> duration = end - start;
-    cout << "\"" << name << "\" levou " << duration.count() << " milissegundos (ms) para rodar."
-         << endl;
+
+    if(not silent){
+        cout << "SILENT == " << silent << endl;
+        cout << "\"" << name << "\" levou " << duration.count() << " milissegundos (ms) para rodar." << endl;
+    }
+
     running = false;
 }

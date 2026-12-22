@@ -9,6 +9,8 @@
 #include "evaluate.hpp"
 #include "mt.hpp"
 #include "build_csv.hpp"
+#include "paths.hpp"
+#include "args.hpp"
 
 #include <vector>
 #include <algorithm>
@@ -35,6 +37,8 @@ tuple<FO, Solution2D> solveMT_VNS(
 void factorialTestMT_VNS(
     Graph& graph,
     const Instance& instance,
+    const char instance_set,
+    const int instance_id,
     mt19937& gen,
     const bool verbose
 );

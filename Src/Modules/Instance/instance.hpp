@@ -39,9 +39,15 @@ struct Instance {
 
 // Por padrão, usa o tempo de recarga = 2 * capacidade
 // Usa o tempo de recarga customizado se especificado
-Instance readInstance(ifstream& input_file, char instance_set, double recharge_time=-1.0);
+Instance readInstance(
+    ifstream& input_file, 
+    char instance_set, 
+    double recharge_time=-1.0
+);
 
-void debugInstance(const Instance& instance);
+void debugInstance(
+    const Instance& instance
+);
 
 // Retorna um set com as arestas obrigatorias
 set<pair<int, int>> getReqEdgesSet(

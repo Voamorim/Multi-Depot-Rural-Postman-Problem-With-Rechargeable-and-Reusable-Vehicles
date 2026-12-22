@@ -85,7 +85,7 @@ Instance readInstance(ifstream& input_file, char instance_set, double recharge_t
             instance.edges[found_idx].required = true;
             instance.required_edges.push_back(found_idx);
         } else {
-            cout << "ERRO: Aresta obrigatoria (" << req_v << ", " << req_u << ") nao encontrada dentre as arestas do grafo." << endl;
+            cerr << "ERRO: Aresta obrigatoria (" << req_v << ", " << req_u << ") nao encontrada dentre as arestas do grafo." << endl;
         }
     }
 
