@@ -26,7 +26,6 @@ void Timer::stop() {
     chrono::duration<double, milli> duration = end - start;
 
     if(not silent){
-        cout << "SILENT == " << silent << endl;
         cout << "\"" << name << "\" levou " << duration.count() << " milissegundos (ms) para rodar." << endl;
     }
 

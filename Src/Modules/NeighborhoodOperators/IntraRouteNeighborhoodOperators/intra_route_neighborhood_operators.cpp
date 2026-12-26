@@ -185,18 +185,17 @@ void twoOptRoute(
 
     if(point1 > point2) swap(point1, point2);
 
-    reverse(trip.begin() + point1, trip.begin() + point2);
+    reverse(trip.begin() + point1, trip.begin() + point2 + 1);
 
     // Atualiza os indices 
-    int interval_size = point2 - point1 + 1;
     for(auto &i : depots_idx){
         if(i >= point1 and i <= point2){
-            i = (interval_size + point1) - i;
+            i = (point2 + point1) - i;
         }
     }
     for(auto &i : req_edges_idx){
         if(i >= point1 and i <= point2){
-            i = (interval_size + point1) - i;
+            i = (point2 + point1) - i;
         }
     }
 }
