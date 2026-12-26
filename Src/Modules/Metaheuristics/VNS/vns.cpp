@@ -380,6 +380,12 @@ Solution2D perturbation(
     Solution2D perturbed_sol = curr_sol;
 
     for(int i = 0; i < k; ++i){
+        swapReqEdgesInterRoute(
+            perturbed_sol,
+            instance,
+            gen
+        );
+
         int vehicle = getRandomInteger(0, instance.n_vehicles-1, gen);
 
         // Pula veículos ociosos
