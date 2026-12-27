@@ -63,6 +63,7 @@ void twoOptRoute(
     vector<Node> &trip,
     vector<int>& depots_idx,
     vector<int>& req_edges_idx,
+    const Instance& instance,
     mt19937& gen
 );
 

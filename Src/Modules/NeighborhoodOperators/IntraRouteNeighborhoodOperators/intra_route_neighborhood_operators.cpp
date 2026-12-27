@@ -173,6 +173,7 @@ void twoOptRoute(
     vector<Node> &trip,
     vector<int>& depots_idx,
     vector<int>& req_edges_idx,
+    const Instance& instance,
     mt19937& gen
 ){
     if(trip.size() < 4) return;
@@ -186,6 +187,16 @@ void twoOptRoute(
     if(point1 > point2) swap(point1, point2);
 
     reverse(trip.begin() + point1, trip.begin() + point2 + 1);
+
+    // Reverte o sentido das arestas em instancias nao direcionadas
+    if(not instance.directed){
+        for(int i = point1; i <= point2; ++i){
+            Node &node = trip[i];
+            if(node.type == REQ_EDGE){
+               swap(node.u, node.v);
+            }
+        }
+    }
 
     // Atualiza os indices 
     for(auto &i : depots_idx){

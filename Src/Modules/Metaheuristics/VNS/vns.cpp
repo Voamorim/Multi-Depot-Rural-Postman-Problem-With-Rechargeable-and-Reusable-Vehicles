@@ -299,6 +299,7 @@ void applyIntraRouteNeighborhoodOperator(
                 route,
                 sol.depots_idx[vehicle],
                 sol.req_edges_idx[vehicle],
+                instance,
                 gen
             );
             break;
