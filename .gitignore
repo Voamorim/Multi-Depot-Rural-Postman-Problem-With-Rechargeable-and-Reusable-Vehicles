@@ -4,3 +4,4 @@ main
 .vscode
 .cache
 compile_commands.json
+__pycache__

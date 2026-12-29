@@ -46,12 +46,20 @@ namespace Paths {
 
     fs::path getBenchmarkCsv(
         const char set, 
+        const int method,
         bool unique = true
     );
 
     fs::path getFactorialCsv(
         const char set, 
         const int instance_id, 
+        const int method,
+        bool unique = true
+    );
+
+    fs::path getEvolutionCsv(
+        const char set,
+        const int instance_id,
         const int method,
         bool unique = true
     );

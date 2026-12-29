@@ -31,6 +31,17 @@ tuple<FO, Solution2D> solveMT_VNS(
     const VNSParams &parameters, 
     Graph& graph, 
     const Instance &instance, 
+    CsvBuilder* evolution_csv,
+    mt19937& gen,
+    const bool verbose
+);
+
+void evolutionMT_VNS(
+    const VNSParams &parameters, 
+    Graph& graph,
+    const Instance& instance,
+    const char instance_set,
+    const int instance_id,
     mt19937& gen,
     const bool verbose
 );
@@ -51,6 +62,7 @@ Solution2D vns(
     const int VNDMax,
     Graph& graph,
     const Instance& instance,
+    CsvBuilder* evolution_csv,
     mt19937& gen,
     Timer& timer,
     const bool verbose

@@ -4,6 +4,7 @@
 #include <chrono>
 #include <cmath>
 #include <filesystem>
+#include <utility>
 
 #include "build_csv.hpp"
 #include "graph.hpp"
@@ -42,7 +43,18 @@ tuple<FO, Solution2D> solveMT_ALNS(
     const ALNSParams& parameters,
     Graph &graph, 
     const Instance &instance, 
+    CsvBuilder* evolution_csv,
     mt19937& gen, 
+    const bool verbose
+);
+
+void evolutionMT_ALNS(
+    const ALNSParams &parameters,
+    Graph& graph,
+    const Instance& instance,
+    const char instance_set,
+    const int instance_id,
+    mt19937& gen,
     const bool verbose
 );
 
@@ -59,6 +71,7 @@ Solution2D alns(
     Solution2D solution_2d, 
     const ALNSParams& parameters,
     Graph& graph, 
+    CsvBuilder* evolution_csv,
     const Instance& instance, 
     mt19937& gen
 );

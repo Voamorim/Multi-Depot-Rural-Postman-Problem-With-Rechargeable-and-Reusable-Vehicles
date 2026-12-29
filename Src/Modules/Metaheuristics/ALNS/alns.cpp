@@ -9,6 +9,7 @@ tuple<FO, Solution2D> solveMT_ALNS(
     const ALNSParams& parameters,
     Graph &graph, 
     const Instance &instance, 
+    CsvBuilder* evolution_csv,
     mt19937& gen, 
     const bool verbose
 ){
@@ -39,6 +40,7 @@ tuple<FO, Solution2D> solveMT_ALNS(
         initial_solution,
         parameters,
         graph,
+        evolution_csv,
         instance,
         gen 
     );
@@ -56,6 +58,37 @@ tuple<FO, Solution2D> solveMT_ALNS(
     }
 
     return make_tuple(mt_alns_fo, mt_alns_solution);
+}
+
+void evolutionMT_ALNS(
+    const ALNSParams &parameters,
+    Graph& graph,
+    const Instance& instance,
+    const char instance_set,
+    const int instance_id,
+    mt19937& gen,
+    const bool verbose
+){
+    filesystem::path csv_path = Paths::getEvolutionCsv(instance_set, instance_id, ALNS_METAHEURISTIC);
+    const vector<string> csv_labels = {
+        "Iteration",
+        "Makespan",
+        "Fitness",
+        "Feasible"
+    };
+    CsvBuilder* evolution_csv = new CsvBuilder(csv_path, csv_labels);
+
+    solveMT_ALNS(
+        parameters,
+        graph,
+        instance,
+        evolution_csv,
+        gen,
+        verbose
+    );
+
+    delete evolution_csv;
+    return;
 }
 
 void factorialTestMT_ALNS(
@@ -98,6 +131,7 @@ void factorialTestMT_ALNS(
                     params,
                     graph,
                     instance,
+                    NULL,
                     gen,
                     false
                 );
@@ -349,7 +383,7 @@ vector<Node> shawRemoval(
             }
         }
 
-        solution.vechicle_routes[v] = move(new_route);
+        solution.vechicle_routes[v] = std::move(new_route);
     }
 
     return removed_nodes;
@@ -523,7 +557,7 @@ vector<Node> worstRemoval(
             new_route.push_back(curr);
         }
 
-        solution.vechicle_routes[target_v] = move(new_route);
+        solution.vechicle_routes[target_v] = std::move(new_route);
         tie(veh_times[target_v], veh_penalties[target_v]) = evalRouteSkipping(solution.vechicle_routes[target_v], -1);
     }
 
@@ -625,7 +659,7 @@ vector<Node> randomRemoval(
             }
         }
 
-        solution.vechicle_routes[v] = move(new_route);
+        solution.vechicle_routes[v] = std::move(new_route);
     }
 
     return removed_nodes;
@@ -1589,10 +1623,18 @@ Solution2D regretInsertion(
     return solution;
 }
 
+void addLineAlnsEvolutionCsv(
+    CsvBuilder* evolution_csv,
+    const int iteration,
+    const FO& fo,
+    const Penalties& penalties
+);
+
 Solution2D alns(
     Solution2D solution_2d,
     const ALNSParams& parameters,
     Graph& graph,
+    CsvBuilder* evolution_csv,
     const Instance& instance,
     mt19937& gen
 ) {
@@ -1611,6 +1653,9 @@ Solution2D alns(
     uniform_real_distribution<double> real_dis(0.0, 1.0);
     double temp = parameters.InitialTemp;
 
+    addLineAlnsEvolutionCsv(evolution_csv, 0, best_fo, penalties);
+
+    int it = 1;
     while (temp > parameters.MinTemp) {
         for (int iter = 0; iter < parameters.Iterations; ++iter) {
             int q = getRandomInteger(1, max_q, gen);
@@ -1681,7 +1726,26 @@ Solution2D alns(
         destroy_roulette.updateWeights(parameters.ReactionFactor, MIN_ROULETTE_WEIGHT);
         repair_roulette.updateWeights(parameters.ReactionFactor, MIN_ROULETTE_WEIGHT);
         temp *= parameters.Alpha;
+
+        addLineAlnsEvolutionCsv(evolution_csv, it++, best_fo, penalties);
     }
 
     return best_solution;
+}
+
+void addLineAlnsEvolutionCsv(
+    CsvBuilder* evolution_csv,
+    const int iteration,
+    const FO& fo,
+    const Penalties& penalties
+){
+    if(not evolution_csv) return;
+
+    vector<double> values = {
+        (double) iteration,
+        (double) fo.makespan,
+        (double) fo.getFitness(penalties),
+        (double) fo.feasible
+    };
+    evolution_csv->addLine(values);
 }

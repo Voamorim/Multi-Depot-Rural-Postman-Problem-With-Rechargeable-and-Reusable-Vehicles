@@ -4,6 +4,7 @@ tuple<FO, Solution2D> solveMT_VNS(
     const VNSParams &parameters, 
     Graph& graph, 
     const Instance &instance, 
+    CsvBuilder* evolution_csv,
     mt19937& gen,
     const bool verbose
 ){
@@ -36,6 +37,7 @@ tuple<FO, Solution2D> solveMT_VNS(
         parameters.VNDMax,
         graph,
         instance,
+        evolution_csv,
         gen,
         timer,
         verbose
@@ -54,6 +56,37 @@ tuple<FO, Solution2D> solveMT_VNS(
     }
 
     return make_tuple(mt_vns_fo, mt_vns_solution);
+}
+
+void evolutionMT_VNS(
+    const VNSParams &parameters, 
+    Graph& graph,
+    const Instance& instance,
+    const char instance_set,
+    const int instance_id,
+    mt19937& gen,
+    const bool verbose
+){
+    filesystem::path csv_path = Paths::getEvolutionCsv(instance_set, instance_id, VNS_METAHEURISTIC);
+    const vector<string> csv_labels = {
+        "Iteration",
+        "Makespan",
+        "Fitness",
+        "Feasible"
+    };
+    CsvBuilder* evolution_csv = new CsvBuilder(csv_path, csv_labels);
+
+    solveMT_VNS(
+        parameters,
+        graph,
+        instance,
+        evolution_csv,
+        gen,
+        verbose
+    );
+
+    delete evolution_csv;
+    return;
 }
 
 void factorialTestMT_VNS(
@@ -97,6 +130,7 @@ void factorialTestMT_VNS(
                     params,
                     graph,
                     instance,
+                    NULL,
                     gen,
                     false 
                 );
@@ -175,6 +209,13 @@ void updateNeighborhood(
     const bool verbose
 );
 
+void addLineVnsEvolutionCsv(
+    CsvBuilder* evolution_csv,
+    const int iteration,
+    const FO& fo,
+    const Penalties& penalties
+);
+
 // VNS (Variable Neighborhood Search)
 Solution2D vns(
     const Solution2D &initial_sol,
@@ -183,6 +224,7 @@ Solution2D vns(
     const int VNDMax,
     Graph& graph,
     const Instance& instance,
+    CsvBuilder* evolution_csv,
     mt19937& gen,
     Timer& timer,
     const bool verbose
@@ -193,11 +235,16 @@ Solution2D vns(
     Solution2D best_sol = initial_sol;
     FO best_fo = evaluateSolution2D(best_sol, graph, instance);
 
+    addLineVnsEvolutionCsv(evolution_csv, 0, best_fo, penalties);
+
     // Aplica busca local na solucao inicial
     vnd(best_sol, best_fo, VNDMax, penalties, graph, instance, gen);
 
+    addLineVnsEvolutionCsv(evolution_csv, 1, best_fo, penalties);
+
     int iterations_without_improvement = 0;
 
+    int it = 2;
     while(true){
         if(iterations_without_improvement >= VNSMax){
             if(verbose){
@@ -227,6 +274,10 @@ Solution2D vns(
         } else {
             iterations_without_improvement += 1;
         }
+
+        addLineVnsEvolutionCsv(evolution_csv, it, best_fo, penalties);
+
+        it += 1;
     }
 
     return best_sol;
@@ -434,4 +485,21 @@ void updateNeighborhood(
     } else {
         k += 1;
     }
+}
+
+void addLineVnsEvolutionCsv(
+    CsvBuilder* evolution_csv,
+    const int iteration,
+    const FO& fo,
+    const Penalties& penalties
+){
+    if(not evolution_csv) return;
+
+    vector<double> values = {
+        (double) iteration,
+        (double) fo.makespan,
+        (double) fo.getFitness(penalties),
+        (double) fo.feasible
+    };
+    evolution_csv->addLine(values);
 }

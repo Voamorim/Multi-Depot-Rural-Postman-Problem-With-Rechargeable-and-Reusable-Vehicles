@@ -13,9 +13,28 @@
 
 using namespace std;
 
-void runAllInstances(
-    char instance_set, 
+const int N_RUNS = 10;
+
+void fullBenchmark(
+    const char instance_set, 
     mt19937& gen, 
+    const bool verbose
+);
+
+void mtBenchmark(
+    const char instance_set,
+    const bool verbose
+);
+
+void vnsBenchmark(
+    const char instance_set,
+    mt19937&gen,
+    const bool verbose
+);
+
+void alnsBenchmark(
+    const char instance_set,
+    mt19937&gen,
     const bool verbose
 );
 

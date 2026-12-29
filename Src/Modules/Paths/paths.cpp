@@ -75,13 +75,30 @@ namespace Paths {
 
     fs::path getBenchmarkCsv(
         const char set, 
+        const int method,
         bool unique
     ){
         string filename = "benchmark_set"s + set + ".csv"s;
 
         string set_dir_name = "Set"s + set;
 
-        fs::path bench_set_dir = BENCHMARK_DIR / set_dir_name;
+        string method_dir;
+        switch (method){
+            case MT_HEURISTIC:
+                method_dir = "MT";
+                break;
+            case VNS_METAHEURISTIC:
+                method_dir = "VNS";
+                break;
+            case ALNS_METAHEURISTIC:
+                method_dir = "ALNS";
+                break;
+            case ALL:
+                method_dir = "ALL";
+                break;
+        }
+
+        fs::path bench_set_dir = BENCHMARK_DIR / method_dir / set_dir_name;
         fs::create_directories(bench_set_dir);
 
         if(unique){
@@ -108,5 +125,26 @@ namespace Paths {
             return getUniqueName(fac_dir, filename);
         }
         return fac_dir / filename;
+    }
+
+    fs::path getEvolutionCsv(
+        const char set,
+        const int instance_id,
+        const int method,
+        bool unique 
+    ){
+        string filename = "evolution_"s + set + to_string(instance_id) + ".csv"s;
+
+        string metaheuristic = method == VNS_METAHEURISTIC ? "VNS" : "ALNS";
+        string set_dir_name = "Set"s + set;
+        string instance_name = set + to_string(instance_id);
+        fs::path evo_dir = EVOLUTION_DIR / set_dir_name / metaheuristic / instance_name;
+
+        fs::create_directories(evo_dir);
+
+        if(unique){
+            return getUniqueName(evo_dir, filename);
+        }
+        return evo_dir / filename;
     }
 }
