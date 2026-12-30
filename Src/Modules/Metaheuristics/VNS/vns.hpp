@@ -6,12 +6,12 @@
 #include "graph.hpp"
 #include "intra_route_neighborhood_operators.hpp"
 #include "inter_route_neighborhood_operators.hpp"
+#include "neighborhood_operators_utils.hpp"
 #include "timer.hpp"
 #include "evaluate.hpp"
 #include "mt.hpp"
 #include "build_csv.hpp"
 #include "paths.hpp"
-#include "args.hpp"
 
 #include <vector>
 #include <algorithm>
@@ -26,34 +26,6 @@ struct VNSParams {
     int VMax = 5;       // Numero maximo de vizinhancas
     int VNDMax = 20;    // Maximo de iteracoes do VND (Busca Local)
 };
-
-tuple<FO, Solution2D> solveMT_VNS(
-    const VNSParams &parameters, 
-    Graph& graph, 
-    const Instance &instance, 
-    CsvBuilder* evolution_csv,
-    mt19937& gen,
-    const bool verbose
-);
-
-void evolutionMT_VNS(
-    const VNSParams &parameters, 
-    Graph& graph,
-    const Instance& instance,
-    const char instance_set,
-    const int instance_id,
-    mt19937& gen,
-    const bool verbose
-);
-
-void factorialTestMT_VNS(
-    Graph& graph,
-    const Instance& instance,
-    const char instance_set,
-    const int instance_id,
-    mt19937& gen,
-    const bool verbose
-);
 
 Solution2D vns(
     const Solution2D &initial_sol,

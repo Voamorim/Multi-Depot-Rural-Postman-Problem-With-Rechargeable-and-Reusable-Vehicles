@@ -39,34 +39,6 @@ struct AdaptiveRoulette {
     void updateWeights(double reaction_factor, double min_weight = 0.05);
 };
 
-tuple<FO, Solution2D> solveMT_ALNS(
-    const ALNSParams& parameters,
-    Graph &graph, 
-    const Instance &instance, 
-    CsvBuilder* evolution_csv,
-    mt19937& gen, 
-    const bool verbose
-);
-
-void evolutionMT_ALNS(
-    const ALNSParams &parameters,
-    Graph& graph,
-    const Instance& instance,
-    const char instance_set,
-    const int instance_id,
-    mt19937& gen,
-    const bool verbose
-);
-
-void factorialTestMT_ALNS(
-    Graph& graph,
-    const Instance& instance,
-    const char instance_set,
-    const int instance_id,
-    mt19937& gen,
-    const bool verbose
-);
-
 Solution2D alns(
     Solution2D solution_2d, 
     const ALNSParams& parameters,

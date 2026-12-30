@@ -2,15 +2,13 @@
 #include "paths.hpp"
 #include "instance.hpp"
 #include "graph.hpp"
-#include "mt.hpp"
-#include "vns.hpp"
-#include "alns.hpp"
 #include "benchmark.hpp"
+#include "factorial.hpp"
+#include "evolution.hpp"
+#include "solve.hpp"
 
-#include <algorithm>
-#include <string>
+#include <iostream>
 #include <fstream>
-#include <filesystem>
 
 using namespace std;
 
@@ -139,7 +137,7 @@ int main(int argc, char** argv){
                     config.verbose
                 );
 
-            }
+            } else 
 
             // Solucao padrao
             {
@@ -198,7 +196,6 @@ int main(int argc, char** argv){
                     config.verbose
                 );
 
-                return 0;  
             } else 
           
             // Benchmark            
@@ -214,7 +211,7 @@ int main(int argc, char** argv){
                     config.verbose
                 );
 
-            }
+            } else 
 
             // Solucao padrao
             {
