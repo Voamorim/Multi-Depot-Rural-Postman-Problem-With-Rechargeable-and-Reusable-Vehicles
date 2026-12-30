@@ -41,3 +41,107 @@ void swapReqEdgesInterRoute(
     // Aplica o swap
     swap(solution.vechicle_routes[vehicle1][rqe1], solution.vechicle_routes[vehicle2][rqe2]);
 }
+
+void rebuildIndices(
+    const vector<Node>& route,
+    vector<int>& depots_idx,
+    vector<int>& req_edges_idx
+);
+
+pair<int, int> transferTripInterRoute(
+    Solution2D& sol,
+    const FO& fo,
+    const Instance& instance,
+    mt19937& gen
+){
+    if(instance.n_vehicles <= 1) return {-1, -1};
+
+    // Seleciona os veiculos com pelo menos uma viagem
+    vector<int> candidates;
+    for(int v = 0; v < instance.n_vehicles; ++v){
+        if(sol.depots_idx[v].size() <= 1 or sol.req_edges_idx[v].empty()) continue;
+    
+        candidates.push_back(v);
+    }
+
+    if(candidates.empty()) return {-1, -1};
+
+    // Escolhe o veículo de origem pelo método da roleta, favorecendo os veículos com maior
+    // makespan
+    int src_vehicle = vehicleRoulette(fo.vehicle_times, instance, gen, false, 2.0);
+
+    // Seleciona uma viagem que cubra ao menos uma arsta obrigatoria
+    vector<pair<int, int>> candidate_trips;
+    for(int d = 0; d < (int) sol.depots_idx[src_vehicle].size() - 1; ++d){
+        int l = sol.depots_idx[src_vehicle][d];
+        int r = sol.depots_idx[src_vehicle][d+1];
+
+        bool has_rqe = false;
+        for(int i = l + 1; i < r; ++i){
+            if(sol.vechicle_routes[src_vehicle][i].type == REQ_EDGE){
+                has_rqe = true;
+                break;
+            }
+        }
+        
+        if(has_rqe){
+            candidate_trips.push_back(make_pair(l, r));
+        }
+    }
+    
+    if(candidate_trips.empty()) return {-1, -1};
+
+    int cand_trip_idx = getRandomInteger(0, candidate_trips.size() - 1, gen);
+    int l, r;
+    tie(l, r) = candidate_trips[cand_trip_idx];
+
+    vector<Node> trip (
+        sol.vechicle_routes[src_vehicle].begin() + l + 1,
+        sol.vechicle_routes[src_vehicle].begin() + r + 1
+    );
+    sol.vechicle_routes[src_vehicle].erase(
+        sol.vechicle_routes[src_vehicle].begin() + l + 1,
+        sol.vechicle_routes[src_vehicle].begin() + r + 1
+    );
+
+    rebuildIndices(
+        sol.vechicle_routes[src_vehicle],
+        sol.depots_idx[src_vehicle],
+        sol.req_edges_idx[src_vehicle]
+    );
+
+    // Escolhe o veículo de destino pelo método da roleta, favorecendo os veículos de menor 
+    // makespan
+    int dest_vehicle;
+    do {
+        dest_vehicle = vehicleRoulette(fo.vehicle_times, instance, gen, true, 2.0);
+    } while (dest_vehicle == src_vehicle);
+
+    for(const Node& node : trip){
+        if(node.type == DEPOT)
+            sol.depots_idx[dest_vehicle].push_back(sol.vechicle_routes[dest_vehicle].size());
+        else 
+            sol.req_edges_idx[dest_vehicle].push_back(sol.vechicle_routes[dest_vehicle].size());
+        sol.vechicle_routes[dest_vehicle].push_back(node);
+    }
+
+    return {src_vehicle, dest_vehicle};
+}
+
+void rebuildIndices(
+    const vector<Node>& route,
+    vector<int>& depots_idx,
+    vector<int>& req_edges_idx
+){
+    depots_idx.clear();
+    req_edges_idx.clear();
+
+    for(int i = 0; i < route.size(); ++i){
+        if(route[i].type == DEPOT){
+            depots_idx.push_back(i);
+        } else {
+            req_edges_idx.push_back(i);
+        }
+    }
+    return;
+}

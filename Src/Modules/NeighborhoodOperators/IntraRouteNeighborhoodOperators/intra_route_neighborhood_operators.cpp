@@ -1,6 +1,5 @@
 #include "intra_route_neighborhood_operators.hpp"
 
-// Troca a posição de dois nós intermediários aleatórios dentro de uma rota
 void swapNodesRoute(
     vector<Node> &trip, 
     vector<int>& req_edges_idx,
@@ -47,9 +46,11 @@ void swapNodesRoute(
     }
 
     swap(trip[node1_idx], trip[node2_idx]);
+
+    sort(req_edges_idx.begin(), req_edges_idx.end());
+    sort(depots_idx.begin(), depots_idx.end());
 }
 
-// Inverte o sentido de aresta obrigatória aleatória
 void invertRequiredEdge(
     vector<Node> &trip, 
     const vector<int>& req_edges_idx, 
@@ -67,8 +68,6 @@ void invertRequiredEdge(
     swap(trip[node_pos].u, trip[node_pos].v);
 }
 
-// Troca um depósito intermediário por um depósito qualquer pertencente
-// ao conjunto de depósitos
 void depotSwap(
     vector<Node> &trip, 
     const vector<int> &depots_idx, 
@@ -126,7 +125,6 @@ void optimizeIntermediateDepot(
     return;
 }
 
-// Remove um depósito intermediário entre duas viagens consecutivas
 void tripMerge(
     vector<Node> &trip, 
     vector<int>& depots_idx,
@@ -150,8 +148,6 @@ void tripMerge(
     }
 }
 
-// Troca o depósito final da rota pelo depósito mais próximo do penúltimo
-// vertice 
 void optimizeLastDepot(
     vector<Node> &trip,
     const vector<vector<double>>& dist_matrix,
@@ -209,4 +205,7 @@ void twoOptRoute(
             i = (point2 + point1) - i;
         }
     }
+
+    sort(depots_idx.begin(), depots_idx.end());
+    sort(req_edges_idx.begin(), req_edges_idx.end());
 }
