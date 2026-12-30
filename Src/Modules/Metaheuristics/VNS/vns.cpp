@@ -260,7 +260,14 @@ Solution2D vns(
 
         while(k <= VMax){
             // Perturbação
-            Solution2D new_sol = perturbation(best_sol, k, dist_matrix, instance, gen);
+            int bottleneck_vehicle = max_element(best_fo.vehicle_times.begin(), best_fo.vehicle_times.end()) - best_fo.vehicle_times.begin();
+            Solution2D new_sol = perturbation(
+                best_sol, 
+                k, 
+                dist_matrix, 
+                instance, 
+                gen
+            );
             FO new_fo = evaluateSolution2D(new_sol, graph, instance);
 
             vnd(new_sol, new_fo, VNDMax, penalties, graph, instance, gen);
@@ -283,6 +290,13 @@ Solution2D vns(
     return best_sol;
 }
 
+int vehicleRoulette(
+    const FO& fo,
+    const Instance& instance,
+    mt19937& gen,
+    const double alpha = 2.0
+);
+
 void applyIntraRouteNeighborhoodOperator(
     Solution2D& sol,
     int vehicle,
@@ -294,48 +308,8 @@ void applyIntraRouteNeighborhoodOperator(
     vector<Node>& route = sol.vechicle_routes[vehicle];
 
     switch(op){
-        // Inversão de aresta obrigatória
+        // Remove depósito intermediário entre duas viagens
         case 1:
-            invertRequiredEdge(
-                route, 
-                sol.req_edges_idx[vehicle],
-                instance,
-                gen
-            );
-            break;
-
-        // Otimiza o último depósito da rota
-        case 2:
-            optimizeLastDepot(
-                route,
-                dist_matrix,
-                instance
-            );
-            break;
-
-        case 3:
-            // Troca de depositos intermediarios pelo que minimiza o makespan
-            optimizeIntermediateDepot(
-                route,
-                sol.depots_idx[vehicle],
-                dist_matrix,
-                instance
-            );
-
-            break;
-        
-        case 4:
-            // Troca de nós intermediários dentro de uma mesma rota
-            swapNodesRoute(
-                route,
-                sol.req_edges_idx[vehicle],
-                sol.depots_idx[vehicle],
-                gen
-            );
-            break;
-        
-        case 5:
-            // Remove depósito intermediário entre duas viagens
             tripMerge(
                 route,
                 sol.depots_idx[vehicle],
@@ -344,8 +318,8 @@ void applyIntraRouteNeighborhoodOperator(
             );
             break;
 
-        case 6:
-            // 2-opt 
+        // 2-opt 
+        case 2:
             twoOptRoute(
                 route,
                 sol.depots_idx[vehicle],
@@ -355,6 +329,46 @@ void applyIntraRouteNeighborhoodOperator(
             );
             break;
 
+        // Inversão de aresta obrigatória
+        case 3:
+            invertRequiredEdge(
+                route, 
+                sol.req_edges_idx[vehicle],
+                instance,
+                gen
+            );
+            break;
+        
+        // Troca de nós intermediários dentro de uma mesma rota
+        case 4:
+            swapNodesRoute(
+                route,
+                sol.req_edges_idx[vehicle],
+                sol.depots_idx[vehicle],
+                gen
+            );
+            break;
+
+        // Otimiza o último depósito da rota
+        case 5:
+            optimizeLastDepot(
+                route,
+                dist_matrix,
+                instance
+            );
+            break;
+
+        // Otimiza todos os depositos intermediarios pelos que minimizam
+        // o makespan 
+        case 6:
+            optimizeIntermediateDepot(
+                route,
+                sol.depots_idx[vehicle],
+                dist_matrix,
+                instance
+            );
+            break;
+        
         default:
             cerr << "Erro! Id de operador de vizinhanca intra route invalido!" << endl;
             break;
@@ -377,17 +391,20 @@ void vnd(
     double best_fit = sol_fo.getFitness(penalties);
     int intra_route_op = 1;
 
+    int bottleneck_vehicle = max_element(sol_fo.vehicle_times.begin(), sol_fo.vehicle_times.end()) - sol_fo.vehicle_times.begin();
+
     while(intra_route_op <= INTRA_ROUTE_NEIGHBORHOOD_OPERATORS){
         bool improved = false;
 
         for(int i = 0; i < max_iterations_local_search; ++i){
-            // Escolhe um veículo aleatório
-            int vehicle = getRandomInteger(0, instance.n_vehicles-1, gen);
-
-            // Pula os veíuclos ociosos
-            if(sol.vechicle_routes[vehicle].size() <= 1) continue;
+            int vehicle = vehicleRoulette(sol_fo, instance, gen);
 
             Solution2D new_sol = sol;
+
+            if(vehicle != bottleneck_vehicle){
+                swapReqEdgesInterRoute(new_sol, instance, gen);
+            }
+
             applyIntraRouteNeighborhoodOperator(
                 new_sol,
                 vehicle,
@@ -417,7 +434,7 @@ void vnd(
             intra_route_op = 1;
         } else {
             intra_route_op += 1;
-        }
+        } 
     }
     return;
 }
@@ -430,7 +447,6 @@ Solution2D perturbation(
     mt19937& gen
 ){
     Solution2D perturbed_sol = curr_sol;
-
     for(int i = 0; i < k; ++i){
         swapReqEdgesInterRoute(
             perturbed_sol,
@@ -443,7 +459,7 @@ Solution2D perturbation(
         // Pula veículos ociosos
         if(perturbed_sol.vechicle_routes[vehicle].size() <= -1) continue;
 
-        int intra_route_op = getRandomInteger(1, 5, gen);
+        int intra_route_op = getRandomInteger(1, INTRA_ROUTE_NEIGHBORHOOD_OPERATORS, gen);
         applyIntraRouteNeighborhoodOperator(
             perturbed_sol, 
             vehicle, 
@@ -485,6 +501,38 @@ void updateNeighborhood(
     } else {
         k += 1;
     }
+}
+
+int vehicleRoulette(
+    const FO& fo,
+    const Instance& instance,
+    mt19937& gen,
+    const double alpha
+){
+    vector<int> candidates;
+    vector<double> acc_prob;
+    candidates.reserve(instance.n_vehicles);
+    acc_prob.reserve(instance.n_vehicles);
+
+    double prob_sum = 0.0;
+    for(int v = 0; v < instance.n_vehicles; ++v){
+        if(fo.vehicle_times[v] == 0.0) continue;
+
+        prob_sum += pow(fo.vehicle_times[v], alpha);
+        acc_prob.push_back(prob_sum);
+        candidates.push_back(v);
+    }
+
+    if(candidates.empty()){
+        return getRandomInteger(0, instance.n_vehicles-1, gen);
+    }
+
+    double p = getRandomFloat(gen) * prob_sum;
+    auto it = upper_bound(acc_prob.begin(), acc_prob.end(), p);
+    int idx = it - acc_prob.begin();
+    idx = idx == acc_prob.size() ? idx - 1 : idx;
+
+    return candidates[idx];
 }
 
 void addLineVnsEvolutionCsv(
