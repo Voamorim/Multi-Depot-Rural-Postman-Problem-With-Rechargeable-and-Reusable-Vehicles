@@ -1,12 +1,12 @@
 #include "inter_route_neighborhood_operators.hpp"
 
 // Troca uma aresta obrigatoria aleatoria de entre dois veiculos
-void swapReqEdgesInterRoute(
+bool swapReqEdgesInterRoute(
     Solution2D& solution,
     const Instance& instance,
     mt19937& gen
 ){
-    if(instance.n_vehicles <= 1) return;
+    if(instance.n_vehicles <= 1) return false;
 
     // Seleciona apenas os veiculos que cobrem ao menos uma aresta
     // obrigatoria
@@ -18,7 +18,7 @@ void swapReqEdgesInterRoute(
     }
 
     // Nao e possivel aplicar troca
-    if(active_vehicles.size() < 2) return;
+    if(active_vehicles.size() < 2) return false;
 
     // Seleciona dois veiculos aleatorios
     int idx1 = getRandomInteger(0, (int) active_vehicles.size() - 1, gen);
@@ -40,13 +40,9 @@ void swapReqEdgesInterRoute(
 
     // Aplica o swap
     swap(solution.vechicle_routes[vehicle1][rqe1], solution.vechicle_routes[vehicle2][rqe2]);
-}
 
-void rebuildIndices(
-    const vector<Node>& route,
-    vector<int>& depots_idx,
-    vector<int>& req_edges_idx
-);
+    return true;
+}
 
 pair<int, int> transferTripInterRoute(
     Solution2D& sol,
@@ -126,22 +122,4 @@ pair<int, int> transferTripInterRoute(
     }
 
     return {src_vehicle, dest_vehicle};
-}
-
-void rebuildIndices(
-    const vector<Node>& route,
-    vector<int>& depots_idx,
-    vector<int>& req_edges_idx
-){
-    depots_idx.clear();
-    req_edges_idx.clear();
-
-    for(int i = 0; i < route.size(); ++i){
-        if(route[i].type == DEPOT){
-            depots_idx.push_back(i);
-        } else {
-            req_edges_idx.push_back(i);
-        }
-    }
-    return;
 }

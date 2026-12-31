@@ -14,7 +14,7 @@
 using namespace std;
 
 // Troca uma aresta obrigatoria aleatoria de entre dois veiculos
-void swapReqEdgesInterRoute(
+bool swapReqEdgesInterRoute(
     Solution2D& solution,
     const Instance& instance,
     mt19937& gen

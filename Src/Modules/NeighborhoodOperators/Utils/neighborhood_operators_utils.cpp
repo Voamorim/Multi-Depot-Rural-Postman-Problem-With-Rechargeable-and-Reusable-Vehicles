@@ -41,3 +41,21 @@ int vehicleRoulette(
 
     return candidates[idx];
 }
+
+void rebuildIndices(
+    const vector<Node>& route,
+    vector<int>& depots_idx,
+    vector<int>& req_edges_idx
+){
+    depots_idx.clear();
+    req_edges_idx.clear();
+
+    for(int i = 0; i < route.size(); ++i){
+        if(route[i].type == DEPOT){
+            depots_idx.push_back(i);
+        } else {
+            req_edges_idx.push_back(i);
+        }
+    }
+    return;
+}

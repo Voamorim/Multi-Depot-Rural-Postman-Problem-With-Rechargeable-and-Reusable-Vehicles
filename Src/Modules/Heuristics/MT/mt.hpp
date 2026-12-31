@@ -16,7 +16,6 @@
 
 using namespace std;
 
-tuple<FO, vector<vector<vector<int>>>> solveMT(Graph& graph, const Instance &instance, const bool verbose);
 tuple<FO, vector<vector<vector<int>>>> MT(Graph& graph, const Instance& instance);
 
 #endif

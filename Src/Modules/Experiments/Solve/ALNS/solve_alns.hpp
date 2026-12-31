@@ -1,6 +1,7 @@
 #ifndef SOLVE_ALNS_HPP
 #define SOLVE_ALNS_HPP
 
+#include "solve_mt.hpp"
 #include "alns.hpp"
 
 tuple<FO, Solution2D> solveMT_ALNS(

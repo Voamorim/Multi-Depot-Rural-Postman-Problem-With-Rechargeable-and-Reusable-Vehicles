@@ -7,9 +7,10 @@
 
 #include "md_rpp_rrv.hpp"
 #include "rand.hpp"
+#include "neighborhood_operators_utils.hpp"
 
 // Troca a posição de dois nós intermediários aleatórios dentro de uma rota
-void swapNodesRoute(
+bool swapNodesRoute(
     vector<Node> &trip, 
     vector<int>& req_edges_idx,
     vector<int>& depots_idx,
@@ -17,7 +18,7 @@ void swapNodesRoute(
 );
 
 // Inverte o sentido de aresta obrigatória aleatória
-void invertRequiredEdge(
+bool invertRequiredEdge(
     vector<Node> &trip, 
     const vector<int>& req_edges_idx, 
     const Instance& instance,
@@ -26,7 +27,7 @@ void invertRequiredEdge(
 
 // Troca um depósito intermediário por um depósito qualquer pertencente
 // ao conjunto de depósitos
-void depotSwap(
+bool depotSwap(
     vector<Node> &trip, 
     const vector<int> &depots_idx, 
     const Instance& instance, 
@@ -35,7 +36,7 @@ void depotSwap(
 
 // Otimiza a escolha de um depósito intermediário entre viagens, minimizando
 // o makespan
-void optimizeIntermediateDepot(
+bool optimizeIntermediateDepot(
     vector<Node> &trip,
     const vector<int>& depots_idx,
     const vector<vector<double>>& dist_matrix,
@@ -43,7 +44,7 @@ void optimizeIntermediateDepot(
 );
 
 // Remove um depósito intermediário entre duas viagens consecutivas
-void tripMerge(
+bool tripMerge(
     vector<Node> &trip, 
     vector<int>& depots_idx,
     vector<int>& req_edges_idx,
@@ -52,15 +53,24 @@ void tripMerge(
 
 // Troca o depósito final da rota pelo depósito mais próximo do penúltimo
 // vertice 
-void optimizeLastDepot(
+bool optimizeLastDepot(
     vector<Node> &trip,
     const vector<vector<double>>& dist_matrix,
     const Instance& instance
 );
 
 // 2-opt
-void twoOptRoute(
+bool twoOptRoute(
     vector<Node> &trip,
+    vector<int>& depots_idx,
+    vector<int>& req_edges_idx,
+    const Instance& instance,
+    mt19937& gen
+);
+
+// 3-opt
+bool threeOptRoute(
+    vector<Node>& trip,
     vector<int>& depots_idx,
     vector<int>& req_edges_idx,
     const Instance& instance,

@@ -1,10 +1,10 @@
 #include "vns.hpp"
 
-const int INTRA_ROUTE_NEIGHBORHOOD_OPERATORS = 4;
+const int INTRA_ROUTE_NEIGHBORHOOD_OPERATORS = 5;
 
 // Função para aplicar operador de vizinhança interno na rota
 // de um veículo qualquer
-void applyIntraRouteNeighborhoodOperator(
+bool applyIntraRouteNeighborhoodOperator(
     Solution2D& sol,
     int vehicle,
     int op,
@@ -126,7 +126,7 @@ Solution2D vns(
     return best_sol;
 }
 
-void applyIntraRouteNeighborhoodOperator(
+bool applyIntraRouteNeighborhoodOperator(
     Solution2D& sol,
     int vehicle,
     int op,
@@ -136,10 +136,11 @@ void applyIntraRouteNeighborhoodOperator(
 ){
     vector<Node>& route = sol.vechicle_routes[vehicle];
 
+    bool applied = false;
     switch(op){
         // Remove depósito intermediário entre duas viagens
         case 1:
-            tripMerge(
+            applied = tripMerge(
                 route,
                 sol.depots_idx[vehicle],
                 sol.req_edges_idx[vehicle],
@@ -147,9 +148,20 @@ void applyIntraRouteNeighborhoodOperator(
             );
             break;
 
-        // 2-opt 
+        // 3-opt
         case 2:
-            twoOptRoute(
+            applied = threeOptRoute(
+                route,
+                sol.depots_idx[vehicle],
+                sol.req_edges_idx[vehicle],
+                instance,
+                gen
+            );
+            break;
+
+        // 2-opt 
+        case 3:
+            applied = twoOptRoute(
                 route,
                 sol.depots_idx[vehicle],
                 sol.req_edges_idx[vehicle],
@@ -159,8 +171,8 @@ void applyIntraRouteNeighborhoodOperator(
             break;
 
         // Inversão de aresta obrigatória
-        case 3:
-            invertRequiredEdge(
+        case 4:
+            applied = invertRequiredEdge(
                 route, 
                 sol.req_edges_idx[vehicle],
                 instance,
@@ -169,8 +181,8 @@ void applyIntraRouteNeighborhoodOperator(
             break;
         
         // Troca de nós intermediários dentro de uma mesma rota
-        case 4:
-            swapNodesRoute(
+        case 5:
+            applied = swapNodesRoute(
                 route,
                 sol.req_edges_idx[vehicle],
                 sol.depots_idx[vehicle],
@@ -182,7 +194,7 @@ void applyIntraRouteNeighborhoodOperator(
             cerr << "[ERRO] Id de operador de vizinhanca intra-route invalido!" << endl;
             break;
     }
-    return;
+    return applied;
 }
 
 // Busca Local: Variable Neighborhood Descent (VND)
@@ -198,7 +210,7 @@ void vnd(
     const vector<vector<double>>& dist_matrix = graph.getDistMatrix();
 
     double best_fit = sol_fo.getFitness(penalties);
-    int intra_route_op = 1;
+    int intra_route_op = 0;
 
     while(intra_route_op <= INTRA_ROUTE_NEIGHBORHOOD_OPERATORS){
         bool improved = false;
@@ -214,22 +226,70 @@ void vnd(
 
             Solution2D new_sol = sol;
 
-            applyIntraRouteNeighborhoodOperator(
-                new_sol,
-                vehicle,
-                intra_route_op,
-                dist_matrix,
-                instance,
-                gen
-            );
+            if(intra_route_op == 0){
+                double p = getRandomFloat(gen);
+
+                if(p < 0.3){
+                    auto [src, dest] = transferTripInterRoute(
+                        new_sol,
+                        sol_fo,
+                        instance,
+                        gen
+                    );
+                    if(src == -1 and dest == -1) continue;
+                } else {
+                    bool applied = swapReqEdgesInterRoute(
+                        new_sol,
+                        instance,
+                        gen
+                    );
+
+                    if(not applied) continue;
+                }
+
+            } else {
+                bool applied = applyIntraRouteNeighborhoodOperator(
+                    new_sol,
+                    vehicle,
+                    intra_route_op,
+                    dist_matrix,
+                    instance,
+                    gen
+                );
+
+                if(not applied) continue;
+            }
 
             FO new_fo = evaluateSolution2D(
                 new_sol,
                 graph, 
                 instance
             );
-            double new_fit = new_fo.getFitness(penalties);
 
+            if(!new_fo.feasible){
+                for(int v = 0; v < instance.n_vehicles; ++v){
+                    optimizeIntermediateDepot(
+                        sol.vechicle_routes[v],
+                        sol.depots_idx[v],
+                        dist_matrix,
+                        instance
+                    );
+                    
+                    optimizeLastDepot(
+                        sol.vechicle_routes[v],
+                        dist_matrix,
+                        instance
+                    );
+                }
+
+                new_fo = evaluateSolution2D(
+                    new_sol,
+                    graph, 
+                    instance
+                );
+            }
+
+            double new_fit = new_fo.getFitness(penalties);
             if(new_fit < best_fit - EPS){
                 sol = new_sol;
                 sol_fo = new_fo;
@@ -240,7 +300,7 @@ void vnd(
         }
 
         if(improved){
-            intra_route_op = 1;
+            intra_route_op = 0;
         } else {
             intra_route_op += 1;
         } 
